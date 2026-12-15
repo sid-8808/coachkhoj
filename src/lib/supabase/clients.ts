@@ -3,8 +3,9 @@ import { createClient as createJsClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
+
+export { SUPABASE_ANON_KEY, SUPABASE_URL };
 export const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 /** Cookie-free client for public, cacheable pages. Sees only what RLS allows anonymous visitors. */

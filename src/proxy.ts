@@ -1,12 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { SUPABASE_ANON_KEY as key, SUPABASE_URL as url } from "@/lib/supabase/config";
 
 /** Keeps the Supabase session fresh on signed-in routes and guards the dashboard. */
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return NextResponse.next();
-
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {
     cookies: {
