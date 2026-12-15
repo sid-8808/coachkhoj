@@ -18,7 +18,7 @@ Consent-first: a coach profile is never public until its owner presses **Publish
 ## Go live (about 20 minutes)
 
 ### 1. Supabase
-1. In your Supabase project, open **SQL Editor** and run the four files in `supabase/migrations/` **in order** (`…01_schema`, `…02_functions_rls`, `…03_seed_reference`, `…04_seed_posts`).
+1. In your Supabase project, open **SQL Editor** and run the files in `supabase/migrations/` **in order** (`…01_schema`, `…02_functions_rls`, `…03_seed_reference`, `…04_seed_posts`).
    Or with the CLI: `supabase link --project-ref YOUR_REF && supabase db push`.
 2. **Authentication → URL Configuration**: Site URL `https://www.coachkhoj.com`; add `https://www.coachkhoj.com/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
 3. **Authentication → Emails → SMTP**: the built-in sender only allows a few emails per hour. Connect free SMTP (e.g. Resend: `smtp.resend.com`, port 465, user `resend`, password = your Resend API key) before launch.
