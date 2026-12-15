@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useActionState, useState } from "react";
 import { saveProfile } from "./actions";
 import { inputCls } from "@/components/Forms";
+import { VISIBILITY_LABELS, type Visibility } from "@/lib/consent";
 import { browserClient } from "@/lib/supabase/browser";
 
 type CoachRow = {
@@ -51,10 +52,12 @@ export function ProfileEditor({
   contact,
   sports,
   cities,
+  needsBaseConsent,
 }: {
   userId: string;
   coach: CoachRow;
-  contact: { email: string; phone: string };
+  contact: { email: string; phone: string; emailVisibility: Visibility; phoneVisibility: Visibility };
+  needsBaseConsent: boolean;
   sports: { id: number; name: string }[];
   cities: { id: number; name: string; state: string | null }[];
 }) {
@@ -203,14 +206,46 @@ export function ProfileEditor({
               <input name="linkedin_url" defaultValue={coach?.linkedin_url ?? ""} className={inputCls} />
             </F>
           </Row>
+          <div className="rounded-2xl bg-gold-soft/60 p-4 text-sm">
+            <p className="font-semibold">Sharing your contact details is your choice</p>
+            <p className="mt-1 text-ink/80">
+              Your email and phone are private by default. Parents can always reach you through the enquiry form without
+              seeing them. Choose for each one whether to share it. You can change or withdraw this at any time, and we record
+              each choice with the date.
+            </p>
+          </div>
           <Row>
-            <F label="Email for enquiry alerts" hint="Private. Never shown publicly.">
+            <F label="Email" hint="We send enquiry alerts here.">
               <input name="contact_email" type="email" defaultValue={contact.email} className={inputCls} />
             </F>
-            <F label="Phone" hint="Private. Never shown publicly.">
-              <input name="contact_phone" type="tel" maxLength={20} defaultValue={contact.phone} className={inputCls} />
+            <F label="Share my email">
+              <select name="email_visibility" defaultValue={contact.emailVisibility} className={inputCls}>
+                {(Object.keys(VISIBILITY_LABELS) as Visibility[]).map((v) => (
+                  <option key={v} value={v}>
+                    {VISIBILITY_LABELS[v]}
+                  </option>
+                ))}
+              </select>
             </F>
           </Row>
+          <Row>
+            <F label="Phone">
+              <input name="contact_phone" type="tel" maxLength={20} defaultValue={contact.phone} className={inputCls} />
+            </F>
+            <F label="Share my phone">
+              <select name="phone_visibility" defaultValue={contact.phoneVisibility} className={inputCls}>
+                {(Object.keys(VISIBILITY_LABELS) as Visibility[]).map((v) => (
+                  <option key={v} value={v}>
+                    {VISIBILITY_LABELS[v]}
+                  </option>
+                ))}
+              </select>
+            </F>
+          </Row>
+          <p className="text-xs text-muted">
+            “Share with people who send me an enquiry” shows the detail to a parent only after they send you an enquiry.
+            “Show publicly” puts it on your profile page, where anyone, including spammers, can see it.
+          </p>
         </Group>
       </div>
 
@@ -223,6 +258,21 @@ export function ProfileEditor({
             <input type="checkbox" name="featured_opt_in" defaultChecked={coach?.featured_opt_in ?? true} className="mt-0.5" />
             Feature me as Coach of the Day
           </label>
+          {needsBaseConsent && (
+            <div className="grid gap-2 rounded-xl border border-line bg-white p-3">
+              <label className="flex gap-2 text-sm">
+                <input type="checkbox" name="age_18_plus" required className="mt-0.5" />I am 18 or older.
+              </label>
+              <label className="flex gap-2 text-sm">
+                <input type="checkbox" name="terms_privacy" required className="mt-0.5" />
+                <span>
+                  I agree to the{" "}
+                  <a href="/terms" target="_blank" className="underline">Terms</a> and the{" "}
+                  <a href="/privacy" target="_blank" className="underline">Privacy Policy</a>, and to CoachKhoj storing my profile details to run my account.
+                </span>
+              </label>
+            </div>
+          )}
           {!published && (
             <label className="flex gap-2 text-sm">
               <input type="checkbox" name="consent" className="mt-0.5" />

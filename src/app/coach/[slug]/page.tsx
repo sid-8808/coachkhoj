@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnquiryForm } from "@/components/PublicForms";
 import { Avatar, Breadcrumbs, Container, JsonLd, VerifiedBadge } from "@/components/ui";
-import { type Coach, getCoach, getSports } from "@/lib/data";
+import { type Coach, getCoach, getPublicContact, getSports } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -64,6 +64,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
   const { slug } = await params;
   const [c, sports] = await Promise.all([getCoach(slug), getSports()]);
   if (!c) notFound();
+  const publicContact = await getPublicContact(c.id);
 
   const fee = formatFee(c.fee_min, c.fee_max, c.fee_unit, c.currency);
   const pct = completeness(c);
@@ -217,6 +218,22 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
           <div className="rounded-3xl border border-line bg-surface p-6">
             <h2 className="font-display text-2xl font-semibold">Contact {c.full_name.split(" ")[0]}</h2>
             <p className="mb-5 mt-1 text-sm text-muted">Ask about batches, timings and a trial session.</p>
+            {publicContact && (
+              <div className="mb-5 rounded-2xl bg-white p-4 text-sm">
+                <p className="font-semibold">Contact directly</p>
+                {publicContact.phone && (
+                  <p className="mt-1">
+                    Phone: <a className="underline" href={`tel:${publicContact.phone}`}>{publicContact.phone}</a>
+                  </p>
+                )}
+                {publicContact.email && (
+                  <p className="mt-1">
+                    Email: <a className="underline" href={`mailto:${publicContact.email}`}>{publicContact.email}</a>
+                  </p>
+                )}
+                <p className="mt-2 text-xs text-muted">Shared publicly by the coach. Or send an enquiry below.</p>
+              </div>
+            )}
             <EnquiryForm coachId={c.id} coachName={c.full_name} />
           </div>
           <p className="mt-4 text-center text-xs text-muted">{SITE.name} never charges athletes or coaches.</p>

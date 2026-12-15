@@ -93,6 +93,7 @@ export function Footer() {
             ["/contact", "Contact"],
             ["/privacy", "Privacy"],
             ["/terms", "Terms"],
+            ["/security", "Security"],
             ["/content-policy", "Corrections & removal"],
           ]}
         />

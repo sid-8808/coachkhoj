@@ -1,7 +1,8 @@
 "use client";
 
 import { sendEnquiry, submitContact, submitNomination, submitRemoval } from "@/app/actions";
-import { ActionForm, Field } from "@/components/Forms";
+import Link from "next/link";
+import { ActionForm, Check, Field, inputCls } from "@/components/Forms";
 
 export function EnquiryForm({ coachId, coachName }: { coachId: string; coachName: string }) {
   return (
@@ -10,7 +11,17 @@ export function EnquiryForm({ coachId, coachName }: { coachId: string; coachName
       <Field label="Email" name="email" type="email" required maxLength={200} autoComplete="email" />
       <div className="grid grid-cols-2 gap-3">
         <Field label="Phone" name="phone" type="tel" maxLength={20} autoComplete="tel" />
-        <Field label="Athlete age" name="athlete_age" type="number" />
+        <label className="grid gap-1.5 text-sm font-medium">
+          <span>
+            Athlete&apos;s age <span className="font-normal text-muted">(optional)</span>
+          </span>
+          <select name="athlete_age_band" defaultValue="" className={inputCls}>
+            <option value="">Prefer not to say</option>
+            <option value="under_12">Under 12</option>
+            <option value="12_17">12–17</option>
+            <option value="18_plus">18 or older</option>
+          </select>
+        </label>
       </div>
       <Field
         label="Message"
@@ -20,7 +31,12 @@ export function EnquiryForm({ coachId, coachName }: { coachId: string; coachName
         maxLength={2000}
         placeholder="Tell the coach about the athlete's level, goals and preferred timings."
       />
-      <p className="text-xs text-muted">Your details go only to this coach. Free, no commission.</p>
+      <Check name="is_adult">I am 18 or older. If the athlete is under 18, I am their parent or guardian.</Check>
+      <Check name="consent">
+        I agree to CoachKhoj sending my name, email, phone and message to this coach so they can reply. See our{" "}
+        <Link href="/privacy" className="underline" target="_blank">Privacy Policy</Link>.
+      </Check>
+      <p className="text-xs text-muted">We keep enquiries for 24 months, then delete them. Free, no commission.</p>
     </ActionForm>
   );
 }
@@ -36,6 +52,10 @@ export function NominationForm() {
       <Field label="Why do they deserve recognition?" name="reason" textarea maxLength={1000} />
       <Field label="Public link (academy site, federation page, news)" name="public_link" type="url" maxLength={500} />
       <Field label="Your email, if we may follow up" name="nominator_email" type="email" maxLength={200} />
+      <Check name="consent">
+        I agree to CoachKhoj using these details to invite the coach, and my email (if given) to follow up with me. We delete
+        nominations after 12 months.
+      </Check>
       <p className="text-xs text-muted">We invite the coach first. Nothing is published without their approval.</p>
     </ActionForm>
   );
@@ -62,6 +82,9 @@ export function ContactForm() {
         <Field label="Email" name="email" type="email" required maxLength={200} />
       </div>
       <Field label="Message" name="message" textarea required maxLength={3000} />
+      <Check name="consent">
+        I agree to CoachKhoj using my name and email to reply to this message. We delete messages after 12 months.
+      </Check>
     </ActionForm>
   );
 }

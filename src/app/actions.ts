@@ -2,9 +2,10 @@
 
 import { after } from "next/server";
 import { publicClient, serviceClient } from "@/lib/supabase/clients";
+import { NOTICE_VERSION } from "@/lib/consent";
 import { SITE, absoluteUrl } from "@/lib/site";
 
-export type FormState = { ok: boolean; message: string } | null;
+export type FormState = { ok: boolean; message: string; contact?: { email: string | null; phone: string | null } } | null;
 
 const str = (fd: FormData, k: string, max = 2000) => String(fd.get(k) ?? "").trim().slice(0, max);
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -36,21 +37,36 @@ export async function sendEnquiry(_prev: FormState, fd: FormData): Promise<FormS
   const name = str(fd, "name", 100);
   const email = str(fd, "email", 200);
   const phone = str(fd, "phone", 20);
-  const age = Number(str(fd, "athlete_age", 3)) || null;
+  const band = str(fd, "athlete_age_band", 10);
   const message = str(fd, "message", 2000);
 
   if (name.length < 2) return { ok: false, message: "Please enter your name." };
   if (!EMAIL.test(email)) return { ok: false, message: "Please enter a valid email address." };
   if (message.length < 10) return { ok: false, message: "Please write a short message (at least 10 characters)." };
-  if (age !== null && (age < 3 || age > 99)) return { ok: false, message: "Athlete age should be between 3 and 99." };
+  if (fd.get("is_adult") !== "on")
+    return { ok: false, message: "Enquiries must be sent by an adult. If the athlete is under 18, a parent or guardian should send it." };
+  if (fd.get("consent") !== "on") return { ok: false, message: "Please agree to share your details with this coach." };
 
-  const { error } = await db
-    .from("enquiries")
-    .insert({ coach_id: coachId, name, email, phone: phone || null, athlete_age: age, message });
+  const id = crypto.randomUUID();
+  const { error } = await db.from("enquiries").insert({
+    id,
+    coach_id: coachId,
+    name,
+    email,
+    phone: phone || null,
+    athlete_age_band: ["under_12", "12_17", "18_plus"].includes(band) ? band : null,
+    message,
+    sender_is_adult: true,
+    notice_version: NOTICE_VERSION,
+  });
   if (error) {
     const known = /Too many enquiries|already contacted/i.exec(error.message);
     return { ok: false, message: known ? error.message : "Sorry, we could not send your enquiry. Please try again." };
   }
+
+  // Contact channels the coach agreed to share with people who enquire.
+  const { data: shared } = await db.rpc("coach_contact_for_enquiry", { enquiry: id, sender_email: email });
+  const contact = (shared as { email: string | null; phone: string | null }[] | null)?.[0];
 
   // Email the coach after the response is sent (only if email is configured).
   after(async () => {
@@ -69,19 +85,24 @@ export async function sendEnquiry(_prev: FormState, fd: FormData): Promise<FormS
       to,
       `New enquiry from ${name} on ${SITE.name}`,
       `Hi ${coach.full_name},\n\n${name} sent you an enquiry on ${SITE.name}.\n\n` +
-        `Email: ${email}\n${phone ? `Phone: ${phone}\n` : ""}${age ? `Athlete age: ${age}\n` : ""}\n${message}\n\n` +
+        `Email: ${email}\n${phone ? `Phone: ${phone}\n` : ""}\n${message}\n\n` +
         `Reply to this email to answer ${name} directly, or see all enquiries at ${absoluteUrl("/dashboard/enquiries")}.\n`,
       email,
     );
   });
 
-  return { ok: true, message: "Your enquiry has been sent. The coach will reply to you by email or phone." };
+  return {
+    ok: true,
+    message: "Your enquiry has been sent. The coach will reply to you by email or phone.",
+    contact: contact && (contact.email || contact.phone) ? contact : undefined,
+  };
 }
 
 export async function submitNomination(_prev: FormState, fd: FormData): Promise<FormState> {
   if (isBot(fd)) return { ok: true, message: "Thank you for your nomination!" };
   const db = publicClient();
   if (!db) return { ok: false, message: "Nominations are not available right now." };
+  if (fd.get("consent") !== "on") return { ok: false, message: "Please agree to how we use the details in this form." };
   const coach_name = str(fd, "coach_name", 120);
   const sport = str(fd, "sport", 60);
   if (coach_name.length < 2 || !sport) return { ok: false, message: "Please add the coach's name and sport." };
@@ -117,6 +138,7 @@ export async function submitContact(_prev: FormState, fd: FormData): Promise<For
   if (isBot(fd)) return { ok: true, message: "Thanks, we'll be in touch." };
   const db = publicClient();
   if (!db) return { ok: false, message: "This form is not available right now." };
+  if (fd.get("consent") !== "on") return { ok: false, message: "Please agree to how we use your details." };
   const name = str(fd, "name", 120);
   const email = str(fd, "email", 200);
   const message = str(fd, "message", 3000);

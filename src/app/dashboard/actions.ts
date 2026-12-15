@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/actions";
+import { NOTICE_VERSION, type Visibility } from "@/lib/consent";
 import { userClient } from "@/lib/supabase/clients";
 
 const str = (fd: FormData, k: string, max = 500) => String(fd.get(k) ?? "").trim().slice(0, max);
@@ -36,9 +37,20 @@ async function requireUser() {
   return { sb, user: data.user };
 }
 
+const VIS: Visibility[] = ["hidden", "after_enquiry", "public"];
+const vis = (fd: FormData, k: string): Visibility => (VIS.includes(str(fd, k, 20) as Visibility) ? (str(fd, k, 20) as Visibility) : "hidden");
+
 export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormState> {
   const { sb, user } = await requireUser();
   const intent = str(fd, "intent", 20);
+
+  // Current consent state for this user (latest record per purpose).
+  const { data: consentRows } = await sb.from("my_consents").select("purpose,granted");
+  const current = new Map((consentRows ?? []).map((r) => [r.purpose as string, r.granted as boolean]));
+  const isNew = !current.get("terms_privacy") || !current.get("age_18_plus");
+  if (isNew && (fd.get("age_18_plus") !== "on" || fd.get("terms_privacy") !== "on")) {
+    return { ok: false, message: "Please confirm you are 18 or older and agree to the Terms and Privacy Policy." };
+  }
 
   const full_name = str(fd, "full_name", 120);
   const sport_id = num(fd, "sport_id");
@@ -92,7 +104,25 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
 
   const contact_email = str(fd, "contact_email", 200) || null;
   const contact_phone = str(fd, "contact_phone", 20) || null;
-  await sb.from("coach_private").upsert({ coach_id: res.data.id, contact_email, contact_phone });
+  const email_visibility = contact_email ? vis(fd, "email_visibility") : "hidden";
+  const phone_visibility = contact_phone ? vis(fd, "phone_visibility") : "hidden";
+  await sb.from("coach_private").upsert({ coach_id: res.data.id, contact_email, contact_phone, email_visibility, phone_visibility });
+
+  // Record every consent that changed, granted or withdrawn (append-only ledger).
+  const wanted: Record<string, boolean> = {
+    age_18_plus: true,
+    terms_privacy: true,
+    featured: row.featured_opt_in,
+    email_after_enquiry: email_visibility !== "hidden",
+    email_public: email_visibility === "public",
+    phone_after_enquiry: phone_visibility !== "hidden",
+    phone_public: phone_visibility === "public",
+    publish_profile: res.data.status === "published",
+  };
+  const changes = Object.entries(wanted)
+    .filter(([purpose, granted]) => (current.get(purpose) ?? false) !== granted || (!current.has(purpose) && granted))
+    .map(([purpose, granted]) => ({ user_id: user.id, purpose, granted, notice_version: NOTICE_VERSION }));
+  if (changes.length) await sb.from("consent_log").insert(changes);
 
   revalidatePath(`/coach/${res.data.slug}`);
   revalidatePath("/");
@@ -116,13 +146,16 @@ export async function setEnquiryStatus(fd: FormData) {
   revalidatePath("/dashboard/enquiries");
 }
 
-export async function deleteProfile(fd: FormData) {
+export async function deleteAccount(fd: FormData) {
   const { sb, user } = await requireUser();
   if (str(fd, "confirm", 10) !== "DELETE") return;
   const { data } = await sb.from("coaches").select("slug").eq("user_id", user.id).maybeSingle();
-  await sb.from("coaches").delete().eq("user_id", user.id);
   const { data: files } = await sb.storage.from("coach-photos").list(user.id);
   if (files?.length) await sb.storage.from("coach-photos").remove(files.map((f) => `${user.id}/${f.name}`));
+  const { error } = await sb.rpc("delete_my_account");
+  if (error) redirect("/dashboard?delete_error=1");
+  await sb.auth.signOut();
   if (data?.slug) revalidatePath(`/coach/${data.slug}`);
-  redirect("/dashboard?deleted=1");
+  revalidatePath("/");
+  redirect("/?account_deleted=1");
 }

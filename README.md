@@ -10,7 +10,8 @@ Free, non-profit sports coach directory. Next.js 16 on Vercel, Supabase for the 
 | Recognition | `/coach-of-the-day` (daily rotation over opted-in coaches, or an editorial pick), `/nominate` |
 | Coaches | `/login` (email magic link, optional Google), `/dashboard` profile editor + photo upload + publish, `/dashboard/enquiries`, `/claim/{token}` |
 | Content | `/blog`, `/blog/{slug}` (written in Supabase Studio, Markdown) |
-| Trust & legal | `/privacy`, `/terms`, `/content-policy` (correction and removal form), `/about`, `/contact` |
+| Trust & legal | `/privacy` (DPDP notice), `/security`, `/terms`, `/content-policy` (correction and removal form), `/about`, `/contact`, `/.well-known/security.txt` |
+| Privacy controls | Coach consent ledger (`consent_log`), per-channel contact sharing, `/dashboard/export` data download, full account deletion, enquiry sender declaration, scheduled data purge (`pg_cron`), audit log |
 | SEO | `sitemap.xml`, `robots.txt`, canonical URLs, Open Graph images, JSON-LD (Organization, WebSite search, Person, ItemList, FAQ, Article, Breadcrumbs). Sport × city pages are `noindex` until they have 3+ coaches. |
 
 Consent-first: a coach profile is never public until its owner presses **Publish**.

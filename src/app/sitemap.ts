@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [sports, counts, coaches, posts] = await Promise.all([getSports(), getSportCityCounts(), getAllPublishedCoachSlugs(), getPosts(1000)]);
   const now = new Date();
 
-  const staticPages = ["/", "/coaches", "/coach-of-the-day", "/for-coaches", "/blog", "/about", "/nominate", "/contact"].map((p) => ({
+  const staticPages = ["/", "/coaches", "/coach-of-the-day", "/for-coaches", "/blog", "/about", "/nominate", "/contact", "/privacy", "/security"].map((p) => ({
     url: absoluteUrl(p),
     lastModified: now,
     changeFrequency: (p === "/" || p === "/coach-of-the-day" ? "daily" : "weekly") as "daily" | "weekly",

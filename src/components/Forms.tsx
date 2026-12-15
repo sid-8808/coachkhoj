@@ -25,8 +25,26 @@ export function ActionForm({
 
   if (state?.ok) {
     return (
-      <div role="status" className="rounded-2xl border border-gold bg-gold-soft p-5 text-sm font-medium">
-        {state.message}
+      <div role="status" className="rounded-2xl border border-gold bg-gold-soft p-5 text-sm">
+        <p className="font-medium">{state.message}</p>
+        {state.contact && (
+          <div className="mt-3 border-t border-gold/40 pt-3">
+            <p className="font-semibold">The coach has chosen to share their contact details with you:</p>
+            <ul className="mt-1 space-y-0.5">
+              {state.contact.phone && (
+                <li>
+                  Phone: <a className="underline" href={`tel:${state.contact.phone}`}>{state.contact.phone}</a>
+                </li>
+              )}
+              {state.contact.email && (
+                <li>
+                  Email: <a className="underline" href={`mailto:${state.contact.email}`}>{state.contact.email}</a>
+                </li>
+              )}
+            </ul>
+            <p className="mt-2 text-xs text-muted">Please use these only to discuss coaching.</p>
+          </div>
+        )}
       </div>
     );
   }
@@ -100,6 +118,15 @@ export function Field({
           className={inputCls}
         />
       )}
+    </label>
+  );
+}
+
+export function Check({ name, children }: { name: string; children: React.ReactNode }) {
+  return (
+    <label className="flex gap-2.5 text-sm">
+      <input type="checkbox" name={name} required className="mt-1 h-4 w-4 shrink-0 accent-[#F5B800]" />
+      <span>{children}</span>
     </label>
   );
 }

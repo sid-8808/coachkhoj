@@ -195,3 +195,11 @@ export const getAllPublishedCoachSlugs = async (): Promise<{ slug: string; updat
   const { data } = await db.from("coaches").select("slug,updated_at").eq("status", "published").limit(50000);
   return (data as { slug: string; updated_at: string }[]) ?? [];
 };
+
+export async function getPublicContact(coachId: string): Promise<{ email: string | null; phone: string | null } | null> {
+  const db = publicClient();
+  if (!db) return null;
+  const { data } = await db.rpc("coach_public_contact", { coach: coachId });
+  const row = (data as { email: string | null; phone: string | null }[] | null)?.[0];
+  return row && (row.email || row.phone) ? row : null;
+}

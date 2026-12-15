@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { inputCls } from "@/components/Forms";
@@ -77,7 +78,11 @@ export function LoginForm() {
           </button>
         </>
       )}
-      <p className="text-xs text-muted">By continuing you agree to our terms and privacy policy.</p>
+      <p className="text-xs text-muted">
+        We use your email only to sign you in and send enquiry alerts. Coaches must be 18 or older. Before your profile is
+        saved we ask for your consent. See our{" "}
+        <Link href="/privacy" className="underline">Privacy Policy</Link>.
+      </p>
     </div>
   );
 }
