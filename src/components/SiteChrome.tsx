@@ -1,0 +1,127 @@
+import Image from "next/image";
+import Link from "next/link";
+import { AuthLink } from "@/components/AuthLink";
+import { Container } from "@/components/ui";
+import { SITE } from "@/lib/site";
+
+const NAV = [
+  { href: "/coaches", label: "Find a coach" },
+  { href: "/coach-of-the-day", label: "Coach of the Day" },
+  { href: "/for-coaches", label: "For coaches" },
+  { href: "/blog", label: "Guides" },
+];
+
+export function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-2.5" aria-label="CoachKhoj home">
+      <Image src="/logo.png" alt="" width={40} height={40} priority className="h-10 w-10" />
+      <span className="font-display text-2xl font-semibold tracking-wide">
+        COACH<span className="text-brand-red">KHOJ</span>
+      </span>
+    </Link>
+  );
+}
+
+export function Header() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded focus:bg-gold focus:px-3 focus:py-2">
+        Skip to content
+      </a>
+      <Container className="flex h-16 items-center justify-between gap-4">
+        <Logo />
+        <nav aria-label="Main" className="hidden items-center gap-7 text-sm font-medium text-muted md:flex">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} className="hover:text-ink">
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <AuthLink />
+          <details className="relative md:hidden">
+            <summary className="list-none rounded-xl border border-line px-3 py-2.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              Menu
+            </summary>
+            <nav aria-label="Mobile" className="absolute right-0 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-lg">
+              {NAV.map((n) => (
+                <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-surface">
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+          </details>
+        </div>
+      </Container>
+    </header>
+  );
+}
+
+export function Footer() {
+  const year = new Date().getFullYear();
+  return (
+    <footer className="mt-24 border-t border-line bg-surface">
+      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <Logo />
+          <p className="mt-4 text-sm text-muted">
+            A free, non-profit directory helping athletes find coaches and helping coaches get recognised.
+          </p>
+        </div>
+        <FooterCol
+          title="Athletes & parents"
+          links={[
+            ["/coaches", "Search coaches"],
+            ["/blog/how-to-choose-a-sports-coach-for-your-child", "Choosing a coach"],
+            ["/coach-of-the-day", "Coach of the Day"],
+            ["/nominate", "Nominate a coach"],
+          ]}
+        />
+        <FooterCol
+          title="Coaches"
+          links={[
+            ["/for-coaches", "Why join"],
+            ["/login?next=/dashboard", "Create free profile"],
+            ["/dashboard", "Dashboard"],
+            ["/blog", "Guides"],
+          ]}
+        />
+        <FooterCol
+          title="CoachKhoj"
+          links={[
+            ["/about", "About"],
+            ["/contact", "Contact"],
+            ["/privacy", "Privacy"],
+            ["/terms", "Terms"],
+            ["/content-policy", "Corrections & removal"],
+          ]}
+        />
+      </Container>
+      <div className="border-t border-line">
+        <Container className="flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:justify-between">
+          <span>
+            © {year} {SITE.name}. A non-profit initiative by {SITE.owner}
+          </span>
+          <span>Free for athletes. Free for coaches. No commission.</span>
+        </Container>
+      </div>
+    </footer>
+  );
+}
+
+function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <div>
+      <p className="mb-3 text-sm font-semibold">{title}</p>
+      <ul className="space-y-2 text-sm text-muted">
+        {links.map(([href, label]) => (
+          <li key={href}>
+            <Link href={href} className="hover:text-ink hover:underline">
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

@@ -1,0 +1,277 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { EnquiryForm } from "@/components/PublicForms";
+import { Avatar, Breadcrumbs, Container, JsonLd, VerifiedBadge } from "@/components/ui";
+import { type Coach, getCoach, getSports } from "@/lib/data";
+import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
+
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return [];
+}
+
+function describe(c: Coach) {
+  const where = c.city ? ` in ${c.area ? `${c.area}, ` : ""}${c.city.name}` : "";
+  const exp = c.years_experience != null ? ` with ${c.years_experience} years of experience` : "";
+  return `${c.full_name} is a ${c.sport?.name.toLowerCase() ?? "sports"} coach${where}${exp}. ${c.headline ?? ""}`.trim();
+}
+
+/** Share of the profile that is filled in: shown honestly as "profile completeness". */
+function completeness(c: Coach) {
+  const checks = [
+    c.photo_url,
+    c.headline,
+    c.bio && c.bio.length > 80,
+    c.city_id,
+    c.years_experience != null,
+    c.certifications.length,
+    c.achievements.length,
+    c.fee_min != null || c.fee_max != null,
+    c.languages.length,
+    c.training_modes.length,
+  ];
+  return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+}
+
+export async function generateMetadata({ params }: PageProps<"/coach/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const c = await getCoach(slug);
+  if (!c) return { title: "Coach not found", robots: { index: false } };
+  const title = `${c.full_name}, ${c.sport?.name ?? "sports"} coach${c.city ? ` in ${c.city.name}` : ""}`;
+  return {
+    title,
+    description: describe(c).slice(0, 160),
+    alternates: { canonical: `/coach/${c.slug}` },
+    openGraph: { type: "profile", title, description: describe(c).slice(0, 200), url: absoluteUrl(`/coach/${c.slug}`) },
+  };
+}
+
+const LABELS: Record<string, string> = {
+  private: "Private 1-on-1",
+  group: "Group batches",
+  online: "Online",
+  camp: "Camps",
+  kids: "Kids (5–12)",
+  teens: "Teens (13–17)",
+  adults: "Adults",
+  pro: "Competitive athletes",
+};
+
+export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) {
+  const { slug } = await params;
+  const [c, sports] = await Promise.all([getCoach(slug), getSports()]);
+  if (!c) notFound();
+
+  const fee = formatFee(c.fee_min, c.fee_max, c.fee_unit, c.currency);
+  const pct = completeness(c);
+  const otherSports = sports.filter((s) => c.other_sport_ids.includes(s.id));
+  const links = [
+    [c.website_url, "Website"],
+    [c.instagram_url, "Instagram"],
+    [c.youtube_url, "YouTube"],
+    [c.linkedin_url, "LinkedIn"],
+  ].filter((l): l is [string, string] => Boolean(l[0]));
+
+  return (
+    <Container className="py-10">
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Person",
+            name: c.full_name,
+            url: absoluteUrl(`/coach/${c.slug}`),
+            image: c.photo_url ?? undefined,
+            jobTitle: `${c.sport?.name ?? "Sports"} Coach`,
+            description: describe(c),
+            knowsAbout: [c.sport?.name, ...otherSports.map((s) => s.name)].filter(Boolean),
+            knowsLanguage: c.languages.length ? c.languages : undefined,
+            address: c.city
+              ? { "@type": "PostalAddress", addressLocality: c.city.name, addressRegion: c.city.state ?? undefined, addressCountry: c.city.country }
+              : undefined,
+            hasCredential: c.certifications.map((x) => ({
+              "@type": "EducationalOccupationalCredential",
+              name: x.title,
+              recognizedBy: x.issuer ? { "@type": "Organization", name: x.issuer } : undefined,
+            })),
+            award: c.achievements.map((a) => (a.year ? `${a.year}: ${a.title}` : a.title)),
+            sameAs: links.map(([u]) => u),
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+              ...(c.sport
+                ? [{ "@type": "ListItem", position: 2, name: `${c.sport.name} coaches`, item: absoluteUrl(`/${seoSlug(c.sport.slug, c.city?.slug)}`) }]
+                : []),
+              { "@type": "ListItem", position: 3, name: c.full_name, item: absoluteUrl(`/coach/${c.slug}`) },
+            ],
+          },
+        ]}
+      />
+      <Breadcrumbs
+        items={[
+          { name: "Home", href: "/" },
+          ...(c.sport ? [{ name: `${c.sport.name} coaches${c.city ? ` in ${c.city.name}` : ""}`, href: `/${seoSlug(c.sport.slug, c.city?.slug)}` }] : []),
+          { name: c.full_name },
+        ]}
+      />
+
+      <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_380px]">
+        <div>
+          {/* Header */}
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+            <Avatar name={c.full_name} src={c.photo_url} size={128} />
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-4xl font-semibold">{c.full_name}</h1>
+                {c.verified && <VerifiedBadge />}
+              </div>
+              <p className="mt-1 text-muted">
+                {c.sport?.name} coach
+                {c.city ? ` · ${c.area ? `${c.area}, ` : ""}${c.city.name}${c.city.state ? `, ${c.city.state}` : ""}` : ""}
+              </p>
+              {c.headline && <p className="mt-3 text-lg text-ink/85">{c.headline}</p>}
+              <div className="mt-4 flex flex-wrap gap-2 text-sm">
+                {c.years_experience != null && <Chip>{c.years_experience} years coaching</Chip>}
+                {fee && <Chip>{fee}</Chip>}
+                {c.languages.length > 0 && <Chip>{c.languages.join(" · ")}</Chip>}
+              </div>
+            </div>
+            <CompletenessRing pct={pct} />
+          </div>
+
+          {c.bio && (
+            <Section title="About">
+              <div className="space-y-3 whitespace-pre-line text-ink/85">{c.bio}</div>
+            </Section>
+          )}
+
+          {c.achievements.length > 0 && (
+            <Section title="Achievements">
+              <ol className="relative ml-1.5 border-l-2 border-line">
+                {c.achievements.map((a, i) => (
+                  <li key={`${a.title}-${i}`} className="relative pb-5 pl-6">
+                    <span className="absolute -left-[7px] top-1.5 h-3 w-3 rounded-full border-[3px] border-gold bg-white" />
+                    {a.year && <p className="text-xs font-bold tracking-wide text-muted">{a.year}</p>}
+                    <p className="font-medium">{a.title}</p>
+                    {a.source_url && (
+                      <a href={a.source_url} target="_blank" rel="nofollow ugc noopener" className="text-xs text-muted underline">
+                        Source
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </Section>
+          )}
+
+          {c.certifications.length > 0 && (
+            <Section title="Certifications">
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {c.certifications.map((x, i) => (
+                  <li key={`${x.title}-${i}`} className="rounded-xl border border-line p-3 text-sm">
+                    <p className="font-semibold">{x.title}</p>
+                    <p className="text-muted">{[x.issuer, x.year].filter(Boolean).join(" · ")}</p>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          <Section title="Training details">
+            <dl className="grid gap-4 text-sm sm:grid-cols-2">
+              {c.training_modes.length > 0 && <Detail term="Formats" value={c.training_modes.map((m) => LABELS[m] ?? m).join(", ")} />}
+              {c.age_groups.length > 0 && <Detail term="Coaches" value={c.age_groups.map((m) => LABELS[m] ?? m).join(", ")} />}
+              {otherSports.length > 0 && <Detail term="Also coaches" value={otherSports.map((s) => s.name).join(", ")} />}
+              {fee && <Detail term="Fees" value={`${fee} (confirm with the coach)`} />}
+            </dl>
+          </Section>
+
+          {links.length > 0 && (
+            <Section title="Find them online">
+              <ul className="flex flex-wrap gap-2 text-sm">
+                {links.map(([u, l]) => (
+                  <li key={u}>
+                    <a href={u} target="_blank" rel="nofollow ugc noopener" className="block rounded-full border border-line px-3.5 py-1.5 hover:border-ink">
+                      {l} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          <p className="mt-10 text-xs text-muted">
+            Profile published by the coach{c.published_at ? ` on ${new Date(c.published_at).toLocaleDateString("en-IN")}` : ""}.
+            Is something wrong on this page? <Link href="/content-policy" className="underline">Request a correction</Link>.
+          </p>
+        </div>
+
+        {/* Enquiry */}
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-3xl border border-line bg-surface p-6">
+            <h2 className="font-display text-2xl font-semibold">Contact {c.full_name.split(" ")[0]}</h2>
+            <p className="mb-5 mt-1 text-sm text-muted">Ask about batches, timings and a trial session.</p>
+            <EnquiryForm coachId={c.id} coachName={c.full_name} />
+          </div>
+          <p className="mt-4 text-center text-xs text-muted">{SITE.name} never charges athletes or coaches.</p>
+        </aside>
+      </div>
+    </Container>
+  );
+}
+
+function Chip({ children }: { children: React.ReactNode }) {
+  return <span className="rounded-full border border-line bg-white px-3 py-1">{children}</span>;
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="mb-4 font-display text-2xl font-semibold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Detail({ term, value }: { term: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-surface p-3">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{term}</dt>
+      <dd className="mt-1">{value}</dd>
+    </div>
+  );
+}
+
+function CompletenessRing({ pct }: { pct: number }) {
+  const r = 30;
+  const len = 2 * Math.PI * r;
+  return (
+    <div className="flex items-center gap-3 sm:flex-col sm:text-center" title="How complete this coach's profile is">
+      <svg width="76" height="76" viewBox="0 0 76 76" role="img" aria-label={`Profile ${pct}% complete`}>
+        <circle cx="38" cy="38" r={r} fill="none" stroke="#EBEBEB" strokeWidth="7" />
+        <circle
+          cx="38"
+          cy="38"
+          r={r}
+          fill="none"
+          stroke="#F5B800"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeDasharray={len}
+          strokeDashoffset={len * (1 - pct / 100)}
+          transform="rotate(-90 38 38)"
+        />
+        <text x="38" y="44" textAnchor="middle" fontSize="17" fontWeight="700" fill="#1A1A1A">
+          {pct}%
+        </text>
+      </svg>
+      <span className="text-xs text-muted">Profile complete</span>
+    </div>
+  );
+}

@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CoachKhoj
 
-## Getting Started
+Free, non-profit sports coach directory. Next.js 16 on Vercel, Supabase for the database, auth and photo storage. Every service used has a free tier.
 
-First, run the development server:
+## What's in it
 
+| Area | Pages |
+| --- | --- |
+| Discovery | `/` home, `/coaches` search, `/{sport}-coaches` and `/{sport}-coaches-in-{city}` SEO pages, `/coach/{slug}` profiles |
+| Recognition | `/coach-of-the-day` (daily rotation over opted-in coaches, or an editorial pick), `/nominate` |
+| Coaches | `/login` (email magic link, optional Google), `/dashboard` profile editor + photo upload + publish, `/dashboard/enquiries`, `/claim/{token}` |
+| Content | `/blog`, `/blog/{slug}` (written in Supabase Studio, Markdown) |
+| Trust & legal | `/privacy`, `/terms`, `/content-policy` (correction and removal form), `/about`, `/contact` |
+| SEO | `sitemap.xml`, `robots.txt`, canonical URLs, Open Graph images, JSON-LD (Organization, WebSite search, Person, ItemList, FAQ, Article, Breadcrumbs). Sport × city pages are `noindex` until they have 3+ coaches. |
+
+Consent-first: a coach profile is never public until its owner presses **Publish**.
+
+## Go live (about 20 minutes)
+
+### 1. Supabase
+1. In your Supabase project, open **SQL Editor** and run the four files in `supabase/migrations/` **in order** (`…01_schema`, `…02_functions_rls`, `…03_seed_reference`, `…04_seed_posts`).
+   Or with the CLI: `supabase link --project-ref YOUR_REF && supabase db push`.
+2. **Authentication → URL Configuration**: Site URL `https://www.coachkhoj.com`; add `https://www.coachkhoj.com/auth/callback` and `http://localhost:3000/auth/callback` to Redirect URLs.
+3. **Authentication → Emails → SMTP**: the built-in sender only allows a few emails per hour. Connect free SMTP (e.g. Resend: `smtp.resend.com`, port 465, user `resend`, password = your Resend API key) before launch.
+4. Copy **Project URL**, **anon key** and **service_role key** from Settings → API.
+
+### 2. Vercel
+1. **Add New → Project → Import** `sid-8808/coachkhoj`. Framework is detected automatically.
+2. Add the variables from `.env.example` (Production + Preview). Deploy.
+3. **Settings → Domains**: add `www.coachkhoj.com` and `coachkhoj.com` (redirect apex to www). Update DNS at your registrar as Vercel shows.
+
+### 3. After launch
+- Submit `https://www.coachkhoj.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools (both free).
+- Make yourself an admin: in SQL Editor, `insert into admins (user_id) select id from auth.users where email = 'you@example.com';`
+
+## Running it day to day (Supabase Studio, no code)
+
+| Job | Where |
+| --- | --- |
+| Verify a coach | `coaches` → set `verified = true` |
+| Suspend a profile | `coaches` → set `status = 'suspended'` |
+| Write a blog post | `posts` → new row, `status = 'published'`, `published_at = now()` |
+| Pick a Coach of the Day | `featured_coaches` → `feature_date`, `coach_id`, optional `story_md`, `approved = true` (otherwise it rotates automatically) |
+| Invite a coach to claim a draft | Insert a `coaches` row with `source = 'invited'`, then `insert into coach_claims (coach_id) values ('…') returning token;` and send them `https://www.coachkhoj.com/claim/{token}` |
+| Nominations, removal requests, messages | `nominations`, `removal_requests`, `contact_messages` tables |
+
+## Free-tier limits to know
+- **Supabase Free** pauses a project after a week with little database activity, has no automatic backups, and allows 2 active projects per owner. Export data regularly (`supabase db dump`).
+- **Vercel Hobby** is for non-commercial use only. Keep the site free: no paid listings or ads.
+- **Resend Free**: 3,000 emails/month, 100/day.
+
+## Develop
 ```bash
+cp .env.example .env.local   # fill in values
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Checks: `npx next typegen && npx tsc --noEmit && npm run lint && npm run build`.

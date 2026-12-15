@@ -1,0 +1,128 @@
+"use server";
+
+import { after } from "next/server";
+import { publicClient, serviceClient } from "@/lib/supabase/clients";
+import { SITE, absoluteUrl } from "@/lib/site";
+
+export type FormState = { ok: boolean; message: string } | null;
+
+const str = (fd: FormData, k: string, max = 2000) => String(fd.get(k) ?? "").trim().slice(0, max);
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** Bots fill the hidden "website" field or submit in under 3 seconds. */
+function isBot(fd: FormData) {
+  if (str(fd, "website")) return true;
+  const started = Number(fd.get("started_at"));
+  return Number.isFinite(started) && Date.now() - started < 3000;
+}
+
+async function sendEmail(to: string, subject: string, text: string, replyTo?: string) {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!key || !from || !to) return;
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to, subject, text, reply_to: replyTo }),
+  }).catch(() => undefined);
+}
+
+export async function sendEnquiry(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (isBot(fd)) return { ok: true, message: "Thanks! Your enquiry has been sent." };
+  const db = publicClient();
+  if (!db) return { ok: false, message: "Enquiries are not available right now." };
+
+  const coachId = str(fd, "coach_id", 64);
+  const name = str(fd, "name", 100);
+  const email = str(fd, "email", 200);
+  const phone = str(fd, "phone", 20);
+  const age = Number(str(fd, "athlete_age", 3)) || null;
+  const message = str(fd, "message", 2000);
+
+  if (name.length < 2) return { ok: false, message: "Please enter your name." };
+  if (!EMAIL.test(email)) return { ok: false, message: "Please enter a valid email address." };
+  if (message.length < 10) return { ok: false, message: "Please write a short message (at least 10 characters)." };
+  if (age !== null && (age < 3 || age > 99)) return { ok: false, message: "Athlete age should be between 3 and 99." };
+
+  const { error } = await db
+    .from("enquiries")
+    .insert({ coach_id: coachId, name, email, phone: phone || null, athlete_age: age, message });
+  if (error) {
+    const known = /Too many enquiries|already contacted/i.exec(error.message);
+    return { ok: false, message: known ? error.message : "Sorry, we could not send your enquiry. Please try again." };
+  }
+
+  // Email the coach after the response is sent (only if email is configured).
+  after(async () => {
+    const admin = serviceClient();
+    if (!admin) return;
+    const { data: coach } = await admin.from("coaches").select("full_name,user_id").eq("id", coachId).single();
+    if (!coach) return;
+    const { data: priv } = await admin.from("coach_private").select("contact_email").eq("coach_id", coachId).maybeSingle();
+    let to = priv?.contact_email as string | undefined;
+    if (!to && coach.user_id) {
+      const { data } = await admin.auth.admin.getUserById(coach.user_id);
+      to = data.user?.email ?? undefined;
+    }
+    if (!to) return;
+    await sendEmail(
+      to,
+      `New enquiry from ${name} on ${SITE.name}`,
+      `Hi ${coach.full_name},\n\n${name} sent you an enquiry on ${SITE.name}.\n\n` +
+        `Email: ${email}\n${phone ? `Phone: ${phone}\n` : ""}${age ? `Athlete age: ${age}\n` : ""}\n${message}\n\n` +
+        `Reply to this email to answer ${name} directly, or see all enquiries at ${absoluteUrl("/dashboard/enquiries")}.\n`,
+      email,
+    );
+  });
+
+  return { ok: true, message: "Your enquiry has been sent. The coach will reply to you by email or phone." };
+}
+
+export async function submitNomination(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (isBot(fd)) return { ok: true, message: "Thank you for your nomination!" };
+  const db = publicClient();
+  if (!db) return { ok: false, message: "Nominations are not available right now." };
+  const coach_name = str(fd, "coach_name", 120);
+  const sport = str(fd, "sport", 60);
+  if (coach_name.length < 2 || !sport) return { ok: false, message: "Please add the coach's name and sport." };
+  const email = str(fd, "nominator_email", 200);
+  if (email && !EMAIL.test(email)) return { ok: false, message: "Please enter a valid email or leave it blank." };
+  const { error } = await db.from("nominations").insert({
+    coach_name,
+    sport,
+    city: str(fd, "city", 80) || null,
+    reason: str(fd, "reason", 1000) || null,
+    public_link: str(fd, "public_link", 500) || null,
+    nominator_email: email || null,
+  });
+  if (error) return { ok: false, message: "Sorry, something went wrong. Please try again." };
+  return { ok: true, message: "Thank you! We will invite the coach to create their free profile." };
+}
+
+export async function submitRemoval(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (isBot(fd)) return { ok: true, message: "Request received." };
+  const db = publicClient();
+  if (!db) return { ok: false, message: "This form is not available right now." };
+  const page_url = str(fd, "page_url", 500);
+  const name = str(fd, "name", 120);
+  const email = str(fd, "email", 200);
+  if (!page_url || !name || !EMAIL.test(email)) return { ok: false, message: "Please fill in the page, your name and a valid email." };
+  const { error } = await db.from("removal_requests").insert({ page_url, name, email, reason: str(fd, "reason", 2000) || null });
+  if (error) return { ok: false, message: "Sorry, something went wrong. Please try again." };
+  after(() => sendEmail(SITE.email, `Removal request: ${page_url}`, `${name} <${email}>\n\n${str(fd, "reason", 2000)}`, email));
+  return { ok: true, message: "Request received. We act on removal requests within 72 hours." };
+}
+
+export async function submitContact(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (isBot(fd)) return { ok: true, message: "Thanks, we'll be in touch." };
+  const db = publicClient();
+  if (!db) return { ok: false, message: "This form is not available right now." };
+  const name = str(fd, "name", 120);
+  const email = str(fd, "email", 200);
+  const message = str(fd, "message", 3000);
+  if (!name || !EMAIL.test(email) || message.length < 5) return { ok: false, message: "Please fill in all fields." };
+  const { error } = await db.from("contact_messages").insert({ name, email, message });
+  if (error) return { ok: false, message: "Sorry, something went wrong. Please try again." };
+  after(() => sendEmail(SITE.email, `Contact form: ${name}`, message, email));
+  return { ok: true, message: "Thanks, we'll be in touch." };
+}

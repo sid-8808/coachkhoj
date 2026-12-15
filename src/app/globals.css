@@ -1,26 +1,81 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/oswald/500.css";
+@import "@fontsource/oswald/600.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-gold: #f5b800;
+  --color-gold-soft: #fff6d6;
+  --color-gold-deep: #c99600;
+  --color-brand-red: #cc2b1a;
+  --color-ink: #1a1a1a;
+  --color-muted: #5f5f5f;
+  --color-surface: #f8f8f8;
+  --color-line: #ebebeb;
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Long-form content (blog, stories) */
+.prose-ck {
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #2a2a2a;
+}
+.prose-ck h2 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: 2rem 0 0.75rem;
+  color: var(--color-ink);
+}
+.prose-ck h3 {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin: 1.5rem 0 0.5rem;
+}
+.prose-ck p,
+.prose-ck ul,
+.prose-ck ol {
+  margin: 0 0 1rem;
+}
+.prose-ck ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+}
+.prose-ck ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+}
+.prose-ck a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.prose-ck strong {
+  color: var(--color-ink);
+}
+.prose-ck blockquote {
+  border-left: 4px solid var(--color-gold);
+  padding-left: 1rem;
+  font-style: italic;
+  margin: 1.5rem 0;
 }

@@ -1,69 +1,163 @@
-import Image from "next/image";
+import Link from "next/link";
+import { FeaturedCoach } from "@/components/FeaturedCoach";
+import { SearchForm } from "@/components/SearchForm";
+import { ButtonLink, CoachCard, Container, EmptyState, SectionHeading } from "@/components/ui";
+import { getCities, getCoachOfTheDay, getLatestCoaches, getPosts, getSports } from "@/lib/data";
+import { seoSlug } from "@/lib/site";
 
-export default function Home() {
+export const revalidate = 900;
+
+export default async function Home() {
+  const [sports, cities, featured, latest, posts] = await Promise.all([
+    getSports(),
+    getCities(),
+    getCoachOfTheDay(),
+    getLatestCoaches(6),
+    getPosts(3),
+  ]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <>
+      {/* Hero */}
+      <section className="border-b border-line bg-gradient-to-b from-gold-soft/60 to-white">
+        <Container className="py-16 sm:py-24">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Free · Non-profit · No commission</p>
+          <h1 className="mt-4 max-w-3xl font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
+            Find the right sports coach, near you.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-5 max-w-2xl text-lg text-ink/75">
+            Search coaches by sport and city, compare their experience and fees, and contact them directly. Free for athletes and
+            parents. Free for coaches.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+          <div className="mt-8 max-w-4xl">
+            <SearchForm sports={sports} cities={cities} />
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2 text-sm">
+            {["cricket", "football", "badminton", "swimming", "tennis", "chess"].map((s) => {
+              const sp = sports.find((x) => x.slug === s);
+              return sp ? (
+                <Link key={s} href={`/${seoSlug(s)}`} className="rounded-full border border-line bg-white px-3.5 py-1.5 hover:border-ink">
+                  {sp.emoji} {sp.name}
+                </Link>
+              ) : null;
+            })}
+          </div>
+        </Container>
+      </section>
+
+      {/* Coach of the Day */}
+      <section>
+        <Container className="py-16">
+          <SectionHeading
+            eyebrow="Recognition"
+            title="Coach of the Day"
+            intro="Every day we spotlight a coach who builds athletes, from district grounds to national camps."
+          />
+          {featured ? (
+            <FeaturedCoach coach={featured.coach} date={featured.date} story={featured.story} />
+          ) : (
+            <EmptyState title="Our first Coach of the Day is coming soon">
+              Coaches who publish a profile can be featured. <Link className="underline" href="/nominate">Nominate a coach</Link>.
+            </EmptyState>
+          )}
+        </Container>
+      </section>
+
+      {/* Sports */}
+      <section className="bg-surface">
+        <Container className="py-16">
+          <SectionHeading eyebrow="Browse" title="Coaches for every sport" />
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {sports.slice(0, 20).map((s) => (
+              <li key={s.slug}>
+                <Link
+                  href={`/${seoSlug(s.slug)}`}
+                  className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 text-sm font-medium hover:border-ink"
+                >
+                  <span className="text-xl" aria-hidden="true">{s.emoji}</span>
+                  {s.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-sm">
+            <Link href="/coaches" className="font-semibold underline decoration-gold decoration-2 underline-offset-4">
+              See all sports and cities
+            </Link>
+          </p>
+        </Container>
+      </section>
+
+      {/* Latest coaches */}
+      <section>
+        <Container className="py-16">
+          <SectionHeading eyebrow="New on CoachKhoj" title="Recently joined coaches" />
+          {latest.length ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {latest.map((c) => (
+                <CoachCard key={c.id} coach={c} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState title="Coaches are joining now">Are you a coach? Be one of the first on CoachKhoj.</EmptyState>
+          )}
+        </Container>
+      </section>
+
+      {/* How it works */}
+      <section className="bg-surface">
+        <Container className="grid gap-10 py-16 md:grid-cols-2">
+          <div>
+            <SectionHeading eyebrow="For athletes & parents" title="How it works" />
+            <ol className="space-y-5">
+              {[
+                ["Search", "Pick a sport and your city to see coaches near you."],
+                ["Compare", "Check experience, certifications, achievements and fees."],
+                ["Contact", "Send an enquiry. The coach replies to you directly. No fees, ever."],
+              ].map(([t, d], i) => (
+                <li key={t} className="flex gap-4">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold font-bold">{i + 1}</span>
+                  <div>
+                    <p className="font-semibold">{t}</p>
+                    <p className="text-sm text-muted">{d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="rounded-3xl bg-ink p-8 text-white sm:p-10">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">For coaches</p>
+            <h2 className="mt-3 font-display text-3xl font-semibold">Get found by athletes. Free.</h2>
+            <p className="mt-3 text-white/75">
+              Create your profile in five minutes. You control what is public, enquiries come straight to you, and there is no
+              commission.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ButtonLink href="/login?next=/dashboard">Create free profile</ButtonLink>
+              <Link href="/for-coaches" className="rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold hover:border-white">
+                Learn more
+              </Link>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Guides */}
+      {posts.length > 0 && (
+        <section>
+          <Container className="py-16">
+            <SectionHeading eyebrow="Guides" title="From the CoachKhoj blog" />
+            <div className="grid gap-4 md:grid-cols-3">
+              {posts.map((p) => (
+                <Link key={p.slug} href={`/blog/${p.slug}`} className="rounded-2xl border border-line p-6 hover:border-ink">
+                  <h3 className="font-display text-xl font-semibold">{p.title}</h3>
+                  {p.excerpt && <p className="mt-2 text-sm text-muted">{p.excerpt}</p>}
+                </Link>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+    </>
   );
 }

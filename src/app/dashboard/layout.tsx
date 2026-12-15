@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Container } from "@/components/ui";
+import { userClient } from "@/lib/supabase/clients";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
+
+export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
+  const sb = await userClient();
+  if (!sb) {
+    return (
+      <Container className="py-16">
+        <p className="rounded-2xl bg-surface p-6">The database is not connected yet. Add the Supabase keys in Vercel to enable coach accounts.</p>
+      </Container>
+    );
+  }
+  const { data } = await sb.auth.getUser();
+  if (!data.user) redirect("/login?next=/dashboard");
+
+  return (
+    <Container className="py-10">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+        <nav aria-label="Dashboard" className="flex gap-2 text-sm font-semibold">
+          <Link href="/dashboard" className="rounded-xl px-3 py-2 hover:bg-surface">
+            My profile
+          </Link>
+          <Link href="/dashboard/enquiries" className="rounded-xl px-3 py-2 hover:bg-surface">
+            Enquiries
+          </Link>
+        </nav>
+        <div className="flex items-center gap-3 text-sm text-muted">
+          <span className="hidden sm:inline">{data.user.email}</span>
+          <form action="/auth/signout" method="post">
+            <button className="rounded-xl border border-line px-3 py-2 font-semibold text-ink hover:border-ink">Sign out</button>
+          </form>
+        </div>
+      </div>
+      {children}
+    </Container>
+  );
+}

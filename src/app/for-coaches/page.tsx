@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import { ButtonLink, Container, SectionHeading } from "@/components/ui";
+
+export const metadata: Metadata = {
+  title: "For coaches: get found by athletes, free",
+  description: "Create a free coach profile on CoachKhoj. Get enquiries from athletes and parents near you, with no commission and full control of your data.",
+  alternates: { canonical: "/for-coaches" },
+};
+
+const FEATURES = [
+  ["A public profile page", "Your sport, city, experience, certifications, achievements and fees on one page you can share anywhere."],
+  ["Found in search", "Your profile appears on sport and city pages that parents find on Google."],
+  ["Enquiries to your inbox", "Parents contact you through your profile. You get an email and see every enquiry in your dashboard."],
+  ["Coach of the Day", "Published coaches who opt in can be featured on our homepage and social channels."],
+  ["You stay in control", "Nothing is public until you publish. Edit, unpublish or delete your profile at any time."],
+  ["Free, forever", "CoachKhoj is non-profit. No listing fee, no commission, no premium tier."],
+];
+
+export default function ForCoaches() {
+  return (
+    <>
+      <section className="border-b border-line bg-gradient-to-b from-gold-soft/60 to-white">
+        <Container className="py-16 sm:py-24">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">For coaches</p>
+          <h1 className="mt-4 max-w-3xl font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
+            Your coaching deserves to be found.
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg text-ink/75">
+            Create a free profile in five minutes. Athletes and parents near you can find you, see your record and contact you
+            directly.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href="/login?next=/dashboard">Create my free profile</ButtonLink>
+            <ButtonLink href="/coach-of-the-day" variant="outline">
+              See Coach of the Day
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
+      <Container className="py-16">
+        <SectionHeading title="What you get" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(([t, d]) => (
+            <div key={t} className="rounded-2xl border border-line p-6">
+              <h2 className="font-semibold">{t}</h2>
+              <p className="mt-2 text-sm text-muted">{d}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-16 grid gap-8 rounded-3xl bg-ink p-8 text-white sm:p-12 md:grid-cols-[1.4fr_1fr] md:items-center">
+          <div>
+            <h2 className="font-display text-3xl font-semibold">Three steps to go live</h2>
+            <ol className="mt-5 space-y-3 text-white/80">
+              <li>1. Sign in with your email. No password needed.</li>
+              <li>2. Fill in your sport, city, experience and fees. Add a photo.</li>
+              <li>3. Press Publish. Your page is live and searchable.</li>
+            </ol>
+          </div>
+          <div className="md:text-right">
+            <ButtonLink href="/login?next=/dashboard">Get started, free</ButtonLink>
+          </div>
+        </div>
+      </Container>
+    </>
+  );
+}
