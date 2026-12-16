@@ -20,6 +20,7 @@ const FEATURES = [
   ["Coach of the Day", "Published coaches who opt in can be featured on our homepage and social channels."],
   ["You stay in control", "Nothing is public until you publish. Edit, unpublish or delete your profile at any time."],
   ["Free, forever", "CoachKhoj is non-profit. No listing fee, no commission, no premium tier."],
+  ["Learn and grow", "Free online courses from world sports bodies, each with a free certificate. See the Learn page."],
 ];
 
 export default function ForCoaches() {

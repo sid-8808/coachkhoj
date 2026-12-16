@@ -249,3 +249,32 @@ export async function getSlugByLegacyId(id: number): Promise<string | null> {
   const { data } = await db.from("coaches").select("slug").eq("legacy_id", id).eq("status", "published").maybeSingle();
   return (data?.slug as string) ?? null;
 }
+
+export type LearningTopic = "general" | "safety" | "sport";
+
+export type LearningResource = {
+  id: string;
+  title: string;
+  provider: string;
+  topic: LearningTopic;
+  languages: string[];
+  duration: string | null;
+  description: string;
+  certificate: string;
+  audience_note: string | null;
+  url: string;
+  last_checked: string;
+  sort_order: number;
+  sport: { slug: string; name: string } | null;
+};
+
+export async function getLearningResources(): Promise<LearningResource[]> {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("learning_resources")
+    .select("id,title,provider,topic,languages,duration,description,certificate,audience_note,url,last_checked,sort_order,sport:sports(slug,name)")
+    .eq("active", true)
+    .order("sort_order", { ascending: true });
+  return (data as unknown as LearningResource[]) ?? [];
+}
