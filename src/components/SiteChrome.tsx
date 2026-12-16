@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AuthLink } from "@/components/AuthLink";
 import { Container } from "@/components/ui";
 import { getSettings } from "@/lib/settings";
+import { ImageRightsNotice } from "@/components/ImageRightsNotice";
 import { SITE } from "@/lib/site";
 
 const NAV = [
@@ -128,6 +129,9 @@ export async function Footer() {
             </a>
             .
           </span>
+        </Container>
+        <Container className="pb-5">
+          <ImageRightsNotice />
         </Container>
       </div>
     </footer>

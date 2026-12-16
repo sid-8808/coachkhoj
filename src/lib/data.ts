@@ -97,6 +97,8 @@ export type NationalCoach = {
   full_name: string;
   country: string;
   photo_url: string | null;
+  photo_credit: string | null;
+  photo_credit_url: string | null;
   source_url: string | null;
   as_of: string;
   sort_order: number;
@@ -230,7 +232,7 @@ export async function getNationalCoaches(): Promise<NationalCoach[]> {
   if (!db) return [];
   const { data } = await db
     .from("national_coaches")
-    .select("id,team,role,full_name,country,photo_url,source_url,as_of,sort_order,sport:sports!inner(slug,name)")
+    .select("id,team,role,full_name,country,photo_url,photo_credit,photo_credit_url,source_url,as_of,sort_order,sport:sports!inner(slug,name)")
     .eq("active", true)
     .order("sort_order", { ascending: true });
   return (data as unknown as NationalCoach[]) ?? [];

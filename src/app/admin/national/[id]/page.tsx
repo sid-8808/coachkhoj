@@ -16,7 +16,7 @@ export default async function EditNational({ params, searchParams }: PageProps<"
     id === "new" ? Promise.resolve({ data: null }) : sb.from("national_coaches").select("*").eq("id", id).maybeSingle(),
   ]);
   if (id !== "new" && !res.data) notFound();
-  const n = res.data ?? { id: null, sport_id: 1, team: "Men", role: "Head coach", full_name: "", photo_url: null, source_url: "", as_of: new Date().toISOString().slice(0, 10), sort_order: 100, active: true };
+  const n = res.data ?? { id: null, sport_id: 1, team: "Men", role: "Head coach", full_name: "", photo_url: null, photo_credit: null, photo_credit_url: null, source_url: "", as_of: new Date().toISOString().slice(0, 10), sort_order: 100, active: true };
   return (
     <div className="max-w-3xl">
       <Link href="/admin/national" className="text-sm text-muted hover:text-ink">← All national coaches</Link>
@@ -37,8 +37,10 @@ export default async function EditNational({ params, searchParams }: PageProps<"
         <Label label="Order" hint="Lower numbers show first."><input name="sort_order" type="number" defaultValue={n.sort_order} className={inputCls} /></Label>
         <label className="flex items-center gap-2 self-end text-sm"><input type="checkbox" name="active" defaultChecked={n.active} className="h-4 w-4 accent-ink" /> Show on site</label>
         <div className="sm:col-span-2">
-          <ImageUpload name="photo_url" folder="national" label="Photo (only one the coach sent us)" defaultValue={n.photo_url} />
+          <ImageUpload name="photo_url" folder="national" label="Photo (one you are allowed to use)" defaultValue={n.photo_url} />
         </div>
+        <Label label="Photo credit" hint="Shown under the photo, e.g. 'Photo: Hockey India' or 'Sent by the coach'."><input name="photo_credit" defaultValue={n.photo_credit ?? ""} maxLength={160} className={inputCls} /></Label>
+        <Label label="Credit link" hint="Page the photo came from (https://)."><input name="photo_credit_url" type="url" defaultValue={n.photo_credit_url ?? ""} className={inputCls} /></Label>
         <div><SaveButton>Save</SaveButton></div>
       </form>
     </div>

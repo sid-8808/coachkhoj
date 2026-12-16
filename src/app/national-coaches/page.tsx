@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Container, EmptyState, JsonLd } from "@/components/ui";
 import { getNationalCoaches, type NationalCoach } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
+import { ImageRightsNotice } from "@/components/ImageRightsNotice";
 
 export const revalidate = 3600;
 
@@ -77,6 +78,17 @@ export default async function NationalCoaches() {
                         </div>
                       )}
                     </div>
+                    {c.photo_url && c.photo_credit && (
+                      <p className="mt-1 truncate text-[11px] text-muted">
+                        {c.photo_credit_url ? (
+                          <a href={c.photo_credit_url} target="_blank" rel="noopener noreferrer nofollow" className="hover:underline">
+                            {c.photo_credit}
+                          </a>
+                        ) : (
+                          c.photo_credit
+                        )}
+                      </p>
+                    )}
                     <p className="mt-3 font-semibold leading-snug text-ink">{c.full_name}</p>
                     <p className="mt-0.5 text-sm leading-snug text-muted">{c.role}</p>
                     <p className="text-xs text-muted">{c.team}</p>
@@ -112,6 +124,7 @@ export default async function NationalCoaches() {
           .
         </p>
       </div>
+      <ImageRightsNotice className="mt-6" />
     </Container>
   );
 }

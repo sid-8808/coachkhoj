@@ -81,6 +81,8 @@ export async function saveNational(fd: FormData) {
     role: text(fd, "role", 60) ?? "Head coach",
     full_name: text(fd, "full_name", 120) ?? "",
     photo_url: text(fd, "photo_url", 500),
+    photo_credit: text(fd, "photo_credit", 160),
+    photo_credit_url: (text(fd, "photo_credit_url", 500) ?? "").startsWith("https://") ? text(fd, "photo_credit_url", 500) : null,
     source_url: text(fd, "source_url", 500),
     as_of: text(fd, "as_of", 10) ?? new Date().toISOString().slice(0, 10),
     sort_order: num(fd, "sort_order") ?? 100,
