@@ -13,7 +13,7 @@ export default async function Home() {
     getCities(),
     getCoachOfTheDay(),
     getLatestCoaches(6),
-    getPosts(3),
+    getPosts(3, "guide"),
   ]);
 
   return (

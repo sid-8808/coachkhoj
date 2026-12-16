@@ -7,6 +7,8 @@ import { SITE } from "@/lib/site";
 const NAV = [
   { href: "/coaches", label: "Find a coach" },
   { href: "/coach-of-the-day", label: "Coach of the Day" },
+  { href: "/coach-stories", label: "Coach stories" },
+  { href: "/national-coaches", label: "National coaches" },
   { href: "/for-coaches", label: "For coaches" },
   { href: "/blog", label: "Guides" },
 ];
@@ -30,7 +32,7 @@ export function Header() {
       </a>
       <Container className="flex h-16 items-center justify-between gap-4">
         <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-7 text-sm font-medium text-muted md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 text-sm font-medium text-muted xl:flex">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="hover:text-ink">
               {n.label}
@@ -39,7 +41,7 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-2">
           <AuthLink />
-          <details className="relative md:hidden">
+          <details className="relative xl:hidden">
             <summary className="list-none rounded-xl border border-line px-3 py-2.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
               Menu
             </summary>
@@ -74,6 +76,8 @@ export function Footer() {
             ["/coaches", "Search coaches"],
             ["/blog/how-to-choose-a-sports-coach-for-your-child", "Choosing a coach"],
             ["/coach-of-the-day", "Coach of the Day"],
+            ["/coach-stories", "Coach stories"],
+            ["/national-coaches", "National coaches"],
             ["/nominate", "Nominate a coach"],
           ]}
         />

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogIndex() {
-  const posts = await getPosts(50);
+  const posts = await getPosts(50, "guide");
   return (
     <Container className="py-12">
       <SectionHeading eyebrow="Guides" title="The CoachKhoj blog" intro="Practical advice for athletes, parents and coaches." />

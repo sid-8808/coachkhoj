@@ -8,7 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [sports, counts, coaches, posts] = await Promise.all([getSports(), getSportCityCounts(), getAllPublishedCoachSlugs(), getPosts(1000)]);
   const now = new Date();
 
-  const staticPages = ["/", "/coaches", "/coach-of-the-day", "/for-coaches", "/blog", "/about", "/nominate", "/contact", "/privacy", "/security"].map((p) => ({
+  const staticPages = ["/", "/coaches", "/coach-of-the-day", "/for-coaches", "/blog", "/coach-stories", "/national-coaches", "/about", "/nominate", "/contact", "/privacy", "/security"].map((p) => ({
     url: absoluteUrl(p),
     lastModified: now,
     changeFrequency: (p === "/" || p === "/coach-of-the-day" ? "daily" : "weekly") as "daily" | "weekly",
@@ -27,6 +27,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((c) => c.coaches >= SITE.minCoachesToIndex)
       .map((c) => ({ url: absoluteUrl(`/${seoSlug(c.sport_slug, c.city_slug)}`), changeFrequency: "weekly" as const, priority: 0.8 })),
     ...coaches.map((c) => ({ url: absoluteUrl(`/coach/${c.slug}`), lastModified: new Date(c.updated_at), changeFrequency: "monthly" as const, priority: 0.6 })),
-    ...posts.map((p) => ({ url: absoluteUrl(`/blog/${p.slug}`), lastModified: new Date(p.updated_at), changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...posts.map((p) => ({ url: absoluteUrl(`/${p.kind === "story" ? "coach-stories" : "blog"}/${p.slug}`), lastModified: new Date(p.updated_at), changeFrequency: "monthly" as const, priority: 0.5 })),
   ];
 }

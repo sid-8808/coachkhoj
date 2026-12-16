@@ -14,7 +14,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const p = await getPost(slug);
+  const p = await getPost(slug, "guide");
   if (!p) return { title: "Not found", robots: { index: false } };
   return {
     title: p.title,
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 
 export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const p = await getPost(slug);
+  const p = await getPost(slug, "guide");
   if (!p) notFound();
   // Posts are written by CoachKhoj admins in Supabase Studio; raw HTML in markdown is not rendered.
   const html = await marked.parse(p.body_md.replace(/</g, "&lt;"), { async: true });

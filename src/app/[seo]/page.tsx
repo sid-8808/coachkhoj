@@ -123,7 +123,7 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
       </h1>
       <p className="mt-3 max-w-3xl text-muted">
         {total > 0
-          ? `${total} ${sport.name.toLowerCase()} coach${total === 1 ? "" : "es"}${city ? ` in ${city.name}` : ""}${verified ? `, ${verified} verified` : ""}${feeRange ? `. Listed fees: ${feeRange}` : ""}. Contact any coach for free.`
+          ? `${total} ${sport.name.toLowerCase()} coach${total === 1 ? "" : "es"}${city ? ` in ${city.name}` : ""}${verified ? `, ${verified} verified` : ""}${feeRange ? `. Listed fees: ${feeRange}` : ""}. Coaches who have claimed their profile can be contacted for free.`
           : `We don't have ${sport.name.toLowerCase()} coaches listed${city ? ` in ${city.name}` : ""} yet.`}
       </p>
 

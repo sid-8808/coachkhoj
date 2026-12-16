@@ -75,6 +75,24 @@ export type Post = {
   author_name: string;
   published_at: string | null;
   updated_at: string;
+  kind: PostKind;
+  subject_name: string | null;
+  sport: { slug: string; name: string } | null;
+};
+
+export type PostKind = "guide" | "story";
+
+export type NationalCoach = {
+  id: string;
+  team: string;
+  role: string;
+  full_name: string;
+  country: string;
+  photo_url: string | null;
+  source_url: string | null;
+  as_of: string;
+  sort_order: number;
+  sport: { slug: string; name: string };
 };
 
 export type SportCityCount = { sport_slug: string; sport_name: string; city_slug: string; city_name: string; coaches: number };
@@ -168,29 +186,45 @@ export async function getLatestCoaches(limit = 8): Promise<CoachCard[]> {
   return (await searchCoaches({ limit })).coaches;
 }
 
-export async function getPosts(limit = 20): Promise<Post[]> {
+const POST_COLS = "slug,title,excerpt,body_md,cover_url,author_name,published_at,updated_at,kind,subject_name,sport:sports(slug,name)";
+
+export async function getPosts(limit = 20, kind?: PostKind): Promise<Post[]> {
+  const db = publicClient();
+  if (!db) return [];
+  let q = db
+    .from("posts")
+    .select(POST_COLS)
+    .eq("status", "published");
+  if (kind) q = q.eq("kind", kind);
+  const { data } = await q
+    .order("published_at", { ascending: false })
+    .limit(limit);
+  return (data as unknown as Post[]) ?? [];
+}
+
+export const getPost = cache(async (slug: string, kind?: PostKind): Promise<Post | null> => {
+  const db = publicClient();
+  if (!db) return null;
+  let q = db
+    .from("posts")
+    .select(POST_COLS)
+    .eq("slug", slug)
+    .eq("status", "published");
+  if (kind) q = q.eq("kind", kind);
+  const { data } = await q.maybeSingle();
+  return (data as unknown as Post) ?? null;
+});
+
+export async function getNationalCoaches(): Promise<NationalCoach[]> {
   const db = publicClient();
   if (!db) return [];
   const { data } = await db
-    .from("posts")
-    .select("slug,title,excerpt,body_md,cover_url,author_name,published_at,updated_at")
-    .eq("status", "published")
-    .order("published_at", { ascending: false })
-    .limit(limit);
-  return (data as Post[]) ?? [];
+    .from("national_coaches")
+    .select("id,team,role,full_name,country,photo_url,source_url,as_of,sort_order,sport:sports!inner(slug,name)")
+    .eq("active", true)
+    .order("sort_order", { ascending: true });
+  return (data as unknown as NationalCoach[]) ?? [];
 }
-
-export const getPost = cache(async (slug: string): Promise<Post | null> => {
-  const db = publicClient();
-  if (!db) return null;
-  const { data } = await db
-    .from("posts")
-    .select("slug,title,excerpt,body_md,cover_url,author_name,published_at,updated_at")
-    .eq("slug", slug)
-    .eq("status", "published")
-    .maybeSingle();
-  return (data as Post) ?? null;
-});
 
 export const getAllPublishedCoachSlugs = async (): Promise<{ slug: string; updated_at: string }[]> => {
   const db = publicClient();
