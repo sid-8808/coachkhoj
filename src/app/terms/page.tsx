@@ -13,8 +13,10 @@ export default function Terms() {
   return (
     <StaticPage title="Terms of use" intro="Last updated: 15 December 2026">
       <p>
-        By using {SITE.name} you agree to these terms. {SITE.name} is a free directory operated by {SITE.owner}. We connect
-        athletes and coaches; we are not a party to any coaching arrangement between them.
+        By using {SITE.name} you agree to these terms. {SITE.name} is a free directory operated by {SITE.owner}. It is a
+        listing portal only: we do not provide, run, supervise or arrange coaching, we do not employ or act as agent for any
+        coach, and we do not take bookings or payments. We are not a party to any coaching arrangement between athletes and
+        coaches.
       </p>
       <h2>For coaches</h2>
       <ul>

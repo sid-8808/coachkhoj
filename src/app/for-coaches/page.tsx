@@ -7,6 +7,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/for-coaches" },
 };
 
+const PROMISES = [
+  ["We are not an academy", "CoachKhoj never runs classes, camps or coaching programmes. We will never compete with you."],
+  ["Your athletes stay yours", "Enquiries go straight to you. We don't contact your athletes, recruit them, or resell their details."],
+  ["No middleman", "No bookings through us, no fees collected by us, no commission. You agree terms directly with families."],
+];
+
 const FEATURES = [
   ["A public profile page", "Your sport, city, experience, certifications, achievements and fees on one page you can share anywhere."],
   ["Found in search", "Your profile appears on sport and city pages that parents find on Google."],
@@ -27,7 +33,8 @@ export default function ForCoaches() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-ink/75">
             Create a free profile in five minutes. Athletes and parents near you can find you, see your record and contact you
-            directly.
+            directly. CoachKhoj is a listing portal, not an academy: we never coach, and we never come between you and your
+            athletes.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/login?next=/dashboard">Create my free profile</ButtonLink>
@@ -38,6 +45,15 @@ export default function ForCoaches() {
         </Container>
       </section>
       <Container className="py-16">
+        <SectionHeading eyebrow="Our promise to coaches" title="We list you. We never compete with you." />
+        <div className="mb-16 grid gap-4 md:grid-cols-3">
+          {PROMISES.map(([t, d]) => (
+            <div key={t} className="rounded-2xl border-2 border-ink p-6">
+              <h2 className="font-semibold">{t}</h2>
+              <p className="mt-2 text-sm text-muted">{d}</p>
+            </div>
+          ))}
+        </div>
         <SectionHeading title="What you get" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(([t, d]) => (

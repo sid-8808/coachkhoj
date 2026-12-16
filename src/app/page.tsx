@@ -24,7 +24,7 @@ export default async function Home() {
       <section className="border-b border-line bg-gradient-to-b from-gold-soft/60 to-white">
         <Container className="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_380px]">
           <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Free · Non-profit · No commission</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Free coach directory · Not an academy · No commission</p>
           <h1 className="mt-4 max-w-3xl font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
             Find the right sports coach, near you.
           </h1>
@@ -48,6 +48,47 @@ export default async function Home() {
           </div>
           <div className="relative hidden h-[420px] overflow-hidden rounded-3xl border border-line lg:block">
             <SportPhoto photo={HERO_PHOTO} sizes="380px" priority />
+          </div>
+        </Container>
+      </section>
+
+      {/* What CoachKhoj is, and isn't */}
+      <section id="how-it-works" className="border-b border-line">
+        <Container className="py-14">
+          <SectionHeading
+            eyebrow="How CoachKhoj works"
+            title="We list coaches. We don't coach."
+            intro="CoachKhoj is a free listing portal. Every coach here is independent and runs their own sessions. We simply help you find each other."
+          />
+          <ol className="grid gap-4 md:grid-cols-3">
+            {[
+              ["1. Search", "Find coaches by sport and city. Compare experience, certifications, achievements and fees."],
+              ["2. Contact the coach", "Send an enquiry or use the contact details the coach chose to share. It goes straight to the coach."],
+              ["3. Train with them directly", "Trial, fees, schedule and venue are agreed between you and the coach. CoachKhoj is not involved."],
+            ].map(([t, d]) => (
+              <li key={t} className="rounded-2xl border border-line p-6">
+                <p className="font-semibold">{t}</p>
+                <p className="mt-2 text-sm text-muted">{d}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl bg-surface p-6">
+              <p className="font-semibold">What we do</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                <li>List coaches for free, with profiles they control</li>
+                <li>Pass your enquiry to the coach</li>
+                <li>Recognise great coaches through Coach of the Day</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl bg-surface p-6">
+              <p className="font-semibold">What we don&apos;t do</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+                <li>Run coaching programmes, academies or classes</li>
+                <li>Employ coaches, take bookings or collect fees</li>
+                <li>Take commission or sell coaches&apos; leads</li>
+              </ul>
+            </div>
           </div>
         </Container>
       </section>

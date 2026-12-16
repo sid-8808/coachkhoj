@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SportPhoto } from "@/components/SportPhoto";
-import { storyPhoto } from "@/lib/stock";
+import { StoryCover } from "@/components/StoryCover";
 import { ButtonLink, Container, EmptyState, JsonLd, SectionHeading } from "@/components/ui";
 import { getPosts } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
@@ -38,7 +37,7 @@ export default async function CoachStories() {
             <li key={s.slug}>
               <Link href={`/coach-stories/${s.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line hover:border-ink">
                 <div className="relative h-44 overflow-hidden border-b border-line">
-                  <SportPhoto sport={s.sport?.slug} photo={storyPhoto(s.slug, s.sport?.slug)} sizes="(min-width: 768px) 540px, 100vw" credit={false} className="transition-transform duration-500 group-hover:scale-105" />
+                  <StoryCover post={s} sizes="(min-width: 768px) 540px, 100vw" inLink className="transition-transform duration-500 group-hover:scale-105" />
                 </div>
                 <div className="min-w-0 p-6">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted">

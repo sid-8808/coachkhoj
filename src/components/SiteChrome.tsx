@@ -27,6 +27,15 @@ export function Logo() {
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+      <div className="border-b border-line bg-surface">
+        <Container className="py-1.5 text-center text-[11px] text-muted sm:text-xs">
+          <strong className="font-semibold text-ink">A free listing portal, not a coaching academy.</strong> Coaches are independent; you deal
+          with them directly.{" "}
+          <Link href="/about#how-it-works" className="underline">
+            How it works
+          </Link>
+        </Container>
+      </div>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded focus:bg-gold focus:px-3 focus:py-2">
         Skip to content
       </a>

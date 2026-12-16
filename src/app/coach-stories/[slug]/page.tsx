@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { marked } from "marked";
 import { notFound } from "next/navigation";
-import { SportPhoto } from "@/components/SportPhoto";
-import { storyPhoto } from "@/lib/stock";
+import { StoryCover } from "@/components/StoryCover";
 import { Breadcrumbs, Container, JsonLd } from "@/components/ui";
 import { getPost, getPosts } from "@/lib/data";
 import { SITE, absoluteUrl } from "@/lib/site";
@@ -54,7 +53,7 @@ export default async function StoryPage({ params }: PageProps<"/coach-stories/[s
       <div className="mx-auto max-w-3xl">
         <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Coach stories", href: "/coach-stories" }, { name: p.subject_name ?? p.title }]} />
         <div className="relative mt-6 h-52 overflow-hidden rounded-2xl border border-line sm:h-72">
-          <SportPhoto sport={p.sport?.slug} photo={storyPhoto(p.slug, p.sport?.slug)} sizes="(min-width: 768px) 768px, 100vw" priority />
+          <StoryCover post={p} sizes="(min-width: 768px) 768px, 100vw" priority />
         </div>
         <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-muted">Coach story{p.sport ? ` · ${p.sport.name}` : ""}</p>
         <h1 className="mt-2 font-display text-4xl font-semibold leading-tight sm:text-5xl">{p.title}</h1>

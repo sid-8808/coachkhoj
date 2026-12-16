@@ -76,6 +76,8 @@ export type Post = {
   published_at: string | null;
   updated_at: string;
   kind: PostKind;
+  cover_credit: string | null;
+  cover_credit_url: string | null;
   subject_name: string | null;
   sport: { slug: string; name: string } | null;
 };
@@ -186,7 +188,7 @@ export async function getLatestCoaches(limit = 8): Promise<CoachCard[]> {
   return (await searchCoaches({ limit })).coaches;
 }
 
-const POST_COLS = "slug,title,excerpt,body_md,cover_url,author_name,published_at,updated_at,kind,subject_name,sport:sports(slug,name)";
+const POST_COLS = "slug,title,excerpt,body_md,cover_url,cover_credit,cover_credit_url,author_name,published_at,updated_at,kind,subject_name,sport:sports(slug,name)";
 
 export async function getPosts(limit = 20, kind?: PostKind): Promise<Post[]> {
   const db = publicClient();

@@ -16,6 +16,16 @@ export default function About() {
         <strong>Khoj</strong> means “search”. CoachKhoj started in 2016 to help players in India find sports coaches near them.
         Today it is a free, non-profit directory run by {SITE.owner}.
       </p>
+      <h2 id="how-it-works">A listing portal, not a coaching academy</h2>
+      <p>
+        {SITE.name} does not run coaching programmes, academies, camps or classes, and does not employ coaches. Every coach listed
+        here is independent. We help athletes and parents find coaches near them and contact them directly.
+      </p>
+      <ul>
+        <li>We don&apos;t take bookings, collect fees or charge commission, from coaches or from families.</li>
+        <li>Trials, fees, schedules, venues and safety are agreed directly between you and the coach.</li>
+        <li>We never contact a coach&apos;s athletes, recruit them, or sell their details.</li>
+      </ul>
       <h2>What we believe</h2>
       <ul>
         <li>Finding a coach should be free for athletes and parents.</li>

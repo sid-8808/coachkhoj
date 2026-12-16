@@ -74,6 +74,10 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
         : `Fees depend on the coach, group size and level. Ask the coach for their current fees in your enquiry.`,
     },
     {
+      q: `Does ${SITE.name} run coaching classes?`,
+      a: `No. ${SITE.name} is a free listing portal, not a coaching academy. The coaches listed are independent; you agree trials, fees and schedules directly with them.`,
+    },
+    {
       q: `Is it free to contact a coach on ${SITE.name}?`,
       a: `Yes. ${SITE.name} is a non-profit directory. Sending an enquiry is free and coaches pay no commission.`,
     },

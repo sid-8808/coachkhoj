@@ -263,7 +263,10 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
             )}
             {!unclaimed && <EnquiryForm coachId={c.id} coachName={c.full_name} />}
           </div>
-          <p className="mt-4 text-center text-xs text-muted">{SITE.name} never charges athletes or coaches.</p>
+          <p className="mt-4 text-center text-xs text-muted">
+            {c.full_name} is an independent coach. {SITE.name} is a free listing portal: we don&apos;t run, book or charge for their
+            sessions. Fees, schedules and safety are agreed directly with the coach.
+          </p>
         </aside>
       </div>
     </Container>
