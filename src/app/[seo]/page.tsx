@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SportPhoto } from "@/components/SportPhoto";
 import { notFound } from "next/navigation";
-import { Breadcrumbs, ButtonLink, CoachCard, Container, EmptyState, JsonLd } from "@/components/ui";
+import { Breadcrumbs, ButtonLink, CoachTile, Container, EmptyState, JsonLd } from "@/components/ui";
 import { getCities, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 
@@ -132,9 +132,9 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
 
       <div className="mt-8">
         {coaches.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {coaches.map((c) => (
-              <CoachCard key={c.id} coach={c} />
+              <CoachTile key={c.id} coach={c} />
             ))}
           </div>
         ) : (

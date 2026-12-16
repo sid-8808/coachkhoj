@@ -42,6 +42,18 @@ export const SPORT_PHOTOS: Record<string, StockPhoto> = {
 
 export const HERO_PHOTO = P("photo-1508802244473-e256cb053485", "heyquilia", "Young football team listening to their coach");
 
+// Per-story overrides so stories in the same sport don't repeat a photo.
+const STORY_PHOTOS: Record<string, StockPhoto> = {
+  "john-wooden-pyramid-of-success": P("photo-1587960184060-aa880aabdd04", "firedorange717", "Basketball court markings from above"),
+  "pat-summitt-never-a-losing-season": P("photo-1504450758481-7338eba7524a", "jcgellidon", "Packed basketball arena"),
+  "ken-carter-locked-the-gym": P("photo-1577416412292-747c6607f055", "lgnwvr", "Empty gym with a single basketball hoop"),
+  "herb-brooks-miracle-on-ice": SPORT_PHOTOS["ice-hockey"],
+};
+
+export function storyPhoto(slug: string, sport?: string | null): StockPhoto | null {
+  return STORY_PHOTOS[slug] ?? sportPhoto(sport);
+}
+
 export function sportPhoto(slug?: string | null): StockPhoto | null {
   return (slug && SPORT_PHOTOS[slug]) || null;
 }
