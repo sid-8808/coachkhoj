@@ -2,6 +2,7 @@
 
 import { sendEnquiry, submitContact, submitNomination, submitRemoval } from "@/app/actions";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ActionForm, Check, Field, inputCls } from "@/components/Forms";
 
 export function EnquiryForm({ coachId, coachName }: { coachId: string; coachName: string }) {
@@ -62,9 +63,11 @@ export function NominationForm() {
 }
 
 export function RemovalForm() {
+  const page = useSearchParams().get("page");
+  const prefill = page && page.startsWith("/coach/") ? `https://www.coachkhoj.com${page}` : undefined;
   return (
     <ActionForm action={submitRemoval} submitLabel="Send request">
-      <Field label="Page link on CoachKhoj" name="page_url" required maxLength={500} placeholder="https://www.coachkhoj.com/coach/…" />
+      <Field label="Page link on CoachKhoj" name="page_url" required maxLength={500} placeholder="https://www.coachkhoj.com/coach/…" defaultValue={prefill} />
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Your name" name="name" required maxLength={120} />
         <Field label="Email" name="email" type="email" required maxLength={200} />
@@ -75,13 +78,21 @@ export function RemovalForm() {
 }
 
 export function ContactForm() {
+  const params = useSearchParams();
+  const claim = params.get("claim");
+  const national = params.get("national");
+  const prefill = claim && /^[a-z0-9-]+$/.test(claim)
+    ? `I am the coach on https://www.coachkhoj.com/coach/${claim} and I want to claim my profile. You can verify me by: `
+    : national
+      ? `I am ${national.slice(0, 120)}, listed on the CoachKhoj national coaches page. My question: `
+      : undefined;
   return (
     <ActionForm action={submitContact} submitLabel="Send message">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Name" name="name" required maxLength={120} />
         <Field label="Email" name="email" type="email" required maxLength={200} />
       </div>
-      <Field label="Message" name="message" textarea required maxLength={3000} />
+      <Field label="Message" name="message" textarea required maxLength={3000} defaultValue={prefill} />
       <Check name="consent">
         I agree to CoachKhoj using my name and email to reply to this message. We delete messages after 12 months.
       </Check>

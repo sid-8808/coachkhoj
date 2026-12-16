@@ -25,6 +25,12 @@ const DATA: [string, string, string, string][] = [
     "Until you change or delete them",
   ],
   [
+    "Migrated coach profiles",
+    "Name, photo, sport, city, experience, achievements, employment and qualifications the coach listed on the original CoachKhoj (2016–2026). Never date of birth or contact details",
+    "To keep coaches' existing listings available on the new site",
+    "Until the coach claims, corrects or asks us to remove it",
+  ],
+  [
     "Enquiries (athletes and parents)",
     "Name, email, optional phone, optional age band of the athlete, message",
     "To deliver your enquiry to the coach you chose",
@@ -81,6 +87,11 @@ export default function Privacy() {
         <li>When you create a profile, you confirm you are 18 or older and agree to this policy. Nothing is public until you press Publish.</li>
         <li>Your email and phone are <strong>private by default</strong>. For each one you choose: don&apos;t share, share only with people who send you an enquiry, or show publicly on your profile.</li>
         <li>Coach of the Day is a separate opt-in.</li>
+        <li>
+          Coaches who listed themselves on the original CoachKhoj have been carried over with the same details, minus date of
+          birth and contact details. Their profiles say so clearly, cannot receive enquiries until claimed, and are never
+          featured as Coach of the Day. Any such coach can claim, correct or remove their profile at any time.
+        </li>
         <li>Each choice, and each change, is recorded with the date and the version of this notice. You can see your record in your dashboard.</li>
       </ul>
 

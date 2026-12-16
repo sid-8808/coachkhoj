@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/PublicForms";
 import { StaticPage } from "@/components/StaticPage";
@@ -13,7 +14,9 @@ export default function Contact() {
   return (
     <StaticPage title="Contact us" intro={`Questions, partnerships or feedback. Write to us below or at ${SITE.email}.`}>
       <div className="not-prose">
-        <ContactForm />
+        <Suspense>
+          <ContactForm />
+        </Suspense>
       </div>
     </StaticPage>
   );

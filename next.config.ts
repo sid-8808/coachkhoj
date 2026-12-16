@@ -33,6 +33,14 @@ const nextConfig: NextConfig = {
       ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
       : [],
   },
+  async redirects() {
+    // Links from the original coachkhoj.com
+    return [
+      { source: "/findcoach", destination: "/coaches", permanent: true },
+      { source: "/relatedcoach/:id", destination: "/coaches", permanent: true },
+      { source: "/findplayer", destination: "/coaches", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

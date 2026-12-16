@@ -65,6 +65,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
   const [c, sports] = await Promise.all([getCoach(slug), getSports()]);
   if (!c) notFound();
   const publicContact = await getPublicContact(c.id);
+  const unclaimed = c.source === "imported" && !c.user_id;
 
   const fee = formatFee(c.fee_min, c.fee_max, c.fee_unit, c.currency);
   const pct = completeness(c);
@@ -121,6 +122,23 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
           { name: c.full_name },
         ]}
       />
+
+      {unclaimed && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 text-sm">
+          <p>
+            <strong>Migrated from the original CoachKhoj.</strong> This coach listed themselves on CoachKhoj before our new site
+            launched. Is this you?
+          </p>
+          <div className="flex gap-2">
+            <Link href={`/contact?claim=${c.slug}`} className="rounded-xl bg-gold px-4 py-2 font-semibold hover:bg-gold-deep">
+              Claim this profile
+            </Link>
+            <Link href={`/content-policy?page=/coach/${c.slug}`} className="rounded-xl border border-line bg-white px-4 py-2 font-semibold hover:border-ink">
+              Correct or remove
+            </Link>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div>
@@ -208,7 +226,9 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
           )}
 
           <p className="mt-10 text-xs text-muted">
-            Profile published by the coach{c.published_at ? ` on ${new Date(c.published_at).toLocaleDateString("en-IN")}` : ""}.
+            {unclaimed
+              ? "Profile details as listed by the coach on the original CoachKhoj."
+              : `Profile published by the coach${c.published_at ? ` on ${new Date(c.published_at).toLocaleDateString("en-IN")}` : ""}.`}
             Is something wrong on this page? <Link href="/content-policy" className="underline">Request a correction</Link>.
           </p>
         </div>
@@ -217,7 +237,14 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl border border-line bg-surface p-6">
             <h2 className="font-display text-2xl font-semibold">Contact {c.full_name.split(" ")[0]}</h2>
-            <p className="mb-5 mt-1 text-sm text-muted">Ask about batches, timings and a trial session.</p>
+            {unclaimed ? (
+              <p className="mt-2 text-sm text-muted">
+                {c.full_name.split(" ")[0]} hasn&apos;t claimed this profile on the new CoachKhoj yet, so we can&apos;t pass messages
+                on. If you know them, ask them to claim it. It&apos;s free.
+              </p>
+            ) : (
+              <p className="mb-5 mt-1 text-sm text-muted">Ask about batches, timings and a trial session.</p>
+            )}
             {publicContact && (
               <div className="mb-5 rounded-2xl bg-white p-4 text-sm">
                 <p className="font-semibold">Contact directly</p>
@@ -234,7 +261,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
                 <p className="mt-2 text-xs text-muted">Shared publicly by the coach. Or send an enquiry below.</p>
               </div>
             )}
-            <EnquiryForm coachId={c.id} coachName={c.full_name} />
+            {!unclaimed && <EnquiryForm coachId={c.id} coachName={c.full_name} />}
           </div>
           <p className="mt-4 text-center text-xs text-muted">{SITE.name} never charges athletes or coaches.</p>
         </aside>

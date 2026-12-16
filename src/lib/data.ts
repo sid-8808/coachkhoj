@@ -55,6 +55,9 @@ export type Coach = {
   youtube_url: string | null;
   linkedin_url: string | null;
   status: "draft" | "published" | "suspended";
+  source: "self" | "invited" | "imported";
+  user_id: string | null;
+  legacy_id: number | null;
   verified: boolean;
   featured_opt_in: boolean;
   published_at: string | null;
@@ -202,4 +205,11 @@ export async function getPublicContact(coachId: string): Promise<{ email: string
   const { data } = await db.rpc("coach_public_contact", { coach: coachId });
   const row = (data as { email: string | null; phone: string | null }[] | null)?.[0];
   return row && (row.email || row.phone) ? row : null;
+}
+
+export async function getSlugByLegacyId(id: number): Promise<string | null> {
+  const db = publicClient();
+  if (!db) return null;
+  const { data } = await db.from("coaches").select("slug").eq("legacy_id", id).eq("status", "published").maybeSingle();
+  return (data?.slug as string) ?? null;
 }
