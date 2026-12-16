@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { SportCollage, SportGlyph } from "@/components/SportArt";
+import { SportPhoto } from "@/components/SportPhoto";
+import { HERO_PHOTO } from "@/lib/stock";
 import { FeaturedCoach } from "@/components/FeaturedCoach";
 import { SearchForm } from "@/components/SearchForm";
 import { ButtonLink, CoachCard, Container, EmptyState, SectionHeading } from "@/components/ui";
@@ -45,7 +46,9 @@ export default async function Home() {
             })}
           </div>
           </div>
-          <SportCollage sports={["cricket", "football", "badminton", "swimming", "athletics", "boxing"]} className="hidden w-full lg:block" />
+          <div className="relative hidden h-[420px] overflow-hidden rounded-3xl border border-line lg:block">
+            <SportPhoto photo={HERO_PHOTO} sizes="380px" priority />
+          </div>
         </Container>
       </section>
 
@@ -76,12 +79,12 @@ export default async function Home() {
               <li key={s.slug}>
                 <Link
                   href={`/${seoSlug(s.slug)}`}
-                  className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 text-sm font-medium hover:border-ink"
+                  className="group block overflow-hidden rounded-2xl border border-line bg-white text-sm font-medium hover:border-ink"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface">
-                    <SportGlyph sport={s.slug} size={28} />
+                  <span className="relative block h-24 overflow-hidden bg-surface">
+                    <SportPhoto sport={s.slug} sizes="(min-width: 1024px) 220px, 50vw" credit={false} className="transition-transform duration-500 group-hover:scale-105" />
                   </span>
-                  {s.name}
+                  <span className="block px-4 py-3">{s.name}</span>
                 </Link>
               </li>
             ))}

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchForm } from "@/components/SearchForm";
-import { Breadcrumbs, CoachCard, Container, EmptyState } from "@/components/ui";
+import { Breadcrumbs, CoachTile, Container, EmptyState } from "@/components/ui";
 import { getCities, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
 import { seoSlug } from "@/lib/site";
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 30;
 
 function one(v: string | string[] | undefined) {
   return (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
@@ -73,9 +73,9 @@ export default async function CoachesPage({ searchParams }: PageProps<"/coaches"
 
       <div className="mt-8">
         {result.coaches.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {result.coaches.map((c) => (
-              <CoachCard key={c.id} coach={c} />
+              <CoachTile key={c.id} coach={c} />
             ))}
           </div>
         ) : (

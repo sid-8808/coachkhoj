@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { SportArt, SportCollage, SportGlyph } from "@/components/SportArt";
+import { SportGlyph } from "@/components/SportArt";
+import { SportPhoto } from "@/components/SportPhoto";
+import { HERO_PHOTO } from "@/lib/stock";
 import { Container, EmptyState, JsonLd, SectionHeading } from "@/components/ui";
 import { getNationalCoaches, type NationalCoach } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
@@ -45,7 +47,9 @@ export default async function NationalCoaches() {
         title="Who coaches India's national teams"
         intro="The head coaches of India's senior national teams, sport by sport. Coaching roles change often, so each entry links to the public report it comes from."
       />
-        <SportCollage sports={["cricket", "hockey", "badminton", "boxing", "athletics", "archery"]} className="hidden w-full md:block" />
+        <div className="relative hidden h-48 overflow-hidden rounded-2xl border border-line md:block">
+          <SportPhoto photo={{ ...HERO_PHOTO }} sizes="280px" />
+        </div>
       </div>
       {asOf && (
         <p className="-mt-4 mb-8 text-xs text-muted">
@@ -58,8 +62,8 @@ export default async function NationalCoaches() {
           {[...bySport.entries()].map(([slug, g]) => (
             <section key={slug} aria-labelledby={`sport-${slug}`}>
               <div className="flex items-center gap-4">
-                <div className="h-16 w-28 shrink-0 overflow-hidden rounded-xl border border-line">
-                  <SportArt sport={slug} align="center" />
+                <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-xl border border-line">
+                  <SportPhoto sport={slug} sizes="112px" credit={false} />
                 </div>
                 <h2 id={`sport-${slug}`} className="font-display text-2xl font-semibold">{g.name}</h2>
               </div>

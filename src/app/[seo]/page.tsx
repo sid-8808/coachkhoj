@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SportArt } from "@/components/SportArt";
+import { SportPhoto } from "@/components/SportPhoto";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, ButtonLink, CoachCard, Container, EmptyState, JsonLd } from "@/components/ui";
 import { getCities, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
@@ -120,8 +120,8 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
       />
       <div className="mt-4 grid items-center gap-6 md:grid-cols-[1fr_300px]">
         <h1 className="font-display text-4xl font-semibold sm:text-5xl">{title}</h1>
-        <div className="hidden h-36 overflow-hidden rounded-2xl border border-line md:block">
-          <SportArt sport={sport.slug} align="center" />
+        <div className="relative hidden h-40 overflow-hidden rounded-2xl border border-line md:block">
+          <SportPhoto sport={sport.slug} sizes="300px" priority />
         </div>
       </div>
       <p className="mt-3 max-w-3xl text-muted">

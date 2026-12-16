@@ -107,7 +107,13 @@ export function Footer() {
           <span>
             © {year} {SITE.name}. A non-profit initiative by {SITE.owner}
           </span>
-          <span>Free for athletes. Free for coaches. No commission.</span>
+          <span>
+            Free for athletes. Free for coaches. No commission. Sport photos from{" "}
+            <a href="https://unsplash.com/?utm_source=coachkhoj&utm_medium=referral" target="_blank" rel="noopener noreferrer" className="underline">
+              Unsplash
+            </a>
+            .
+          </span>
         </Container>
       </div>
     </footer>

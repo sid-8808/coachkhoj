@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SportGlyph } from "@/components/SportArt";
 import type { CoachCard as CoachCardType } from "@/lib/data";
 import { formatFee } from "@/lib/site";
 
@@ -70,7 +71,7 @@ export function Avatar({ name, src, size = 64 }: { name: string; src: string | n
   return (
     <div
       aria-hidden="true"
-      className="grid shrink-0 place-items-center rounded-2xl bg-ink font-display font-semibold text-gold"
+      className="grid shrink-0 place-items-center rounded-2xl border border-line bg-surface font-display font-semibold text-ink/60"
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {initials}
@@ -107,6 +108,49 @@ export function CoachCard({ coach }: { coach: CoachCardType }) {
             </span>
           ))}
         </div>
+      </div>
+    </Link>
+  );
+}
+
+/** Tall card for dense grids (5 per row on wide screens). */
+export function CoachTile({ coach }: { coach: CoachCardType }) {
+  return (
+    <Link
+      href={`/coach/${coach.slug}`}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-sm"
+    >
+      <div className="relative aspect-square w-full bg-surface">
+        {coach.photo_url ? (
+          <Image
+            src={coach.photo_url}
+            alt={coach.full_name}
+            fill
+            sizes="(min-width: 1280px) 220px, (min-width: 768px) 25vw, 50vw"
+            className="object-cover"
+          />
+        ) : (
+          <div className="grid h-full place-items-center" aria-hidden="true">
+            <SportGlyph sport={coach.sport_slug} size={72} />
+          </div>
+        )}
+        {coach.verified && (
+          <span className="absolute left-2 top-2">
+            <VerifiedBadge small />
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-3">
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:underline">{coach.full_name}</h3>
+        <p className="mt-1 truncate text-xs text-muted">
+          {coach.sport_name}
+          {coach.city_name ? ` · ${coach.city_name}` : ""}
+        </p>
+        {coach.years_experience != null && (
+          <p className="mt-auto pt-2 text-xs">
+            <span className="rounded-full bg-surface px-2 py-0.5">{coach.years_experience} yrs exp.</span>
+          </p>
+        )}
       </div>
     </Link>
   );

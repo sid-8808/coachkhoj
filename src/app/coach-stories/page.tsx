@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SportArt } from "@/components/SportArt";
+import { SportPhoto } from "@/components/SportPhoto";
 import { ButtonLink, Container, EmptyState, JsonLd, SectionHeading } from "@/components/ui";
 import { getPosts } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
@@ -36,8 +36,8 @@ export default async function CoachStories() {
           {stories.map((s, i) => (
             <li key={s.slug}>
               <Link href={`/coach-stories/${s.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line hover:border-ink">
-                <div className="h-36 border-b border-line transition-transform duration-500 group-hover:scale-[1.02]">
-                  <SportArt sport={s.sport?.slug} />
+                <div className="relative h-44 overflow-hidden border-b border-line">
+                  <SportPhoto sport={s.sport?.slug ?? (s.subject_name === "Herb Brooks" ? "ice-hockey" : null)} sizes="(min-width: 768px) 540px, 100vw" credit={false} className="transition-transform duration-500 group-hover:scale-105" />
                 </div>
                 <div className="min-w-0 p-6">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted">
