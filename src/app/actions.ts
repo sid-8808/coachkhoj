@@ -1,5 +1,7 @@
 "use server";
 
+import { sendEmail } from "@/lib/email";
+
 import { after } from "next/server";
 import { publicClient, serviceClient } from "@/lib/supabase/clients";
 import { NOTICE_VERSION } from "@/lib/consent";
@@ -15,17 +17,6 @@ function isBot(fd: FormData) {
   if (str(fd, "website")) return true;
   const started = Number(fd.get("started_at"));
   return Number.isFinite(started) && Date.now() - started < 3000;
-}
-
-async function sendEmail(to: string, subject: string, text: string, replyTo?: string) {
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!key || !from || !to) return;
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to, subject, text, reply_to: replyTo }),
-  }).catch(() => undefined);
 }
 
 export async function sendEnquiry(_prev: FormState, fd: FormData): Promise<FormState> {

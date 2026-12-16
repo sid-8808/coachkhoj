@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
+import { notifyUploaded } from "./actions";
 
 export type TrackerCourse = {
   id: string;
@@ -54,12 +55,13 @@ function Row({ c, coachId, userId }: { c: TrackerCourse; coachId: string; userId
       await sb.from("course_completions").delete().eq("id", c.completion.id);
       await sb.storage.from("course-proofs").remove([c.completion.proof_path]);
     }
-    const ins = await sb.from("course_completions").insert({ coach_id: coachId, resource_id: c.id, completed_on: date, proof_path: path });
+    const ins = await sb.from("course_completions").insert({ coach_id: coachId, resource_id: c.id, completed_on: date, proof_path: path }).select("id").single();
     setBusy(false);
     if (ins.error) {
       await sb.storage.from("course-proofs").remove([path]);
       return setErr(ins.error.message.includes("future") ? "The date cannot be in the future." : "Could not save. Please try again.");
     }
+    notifyUploaded(ins.data.id).catch(() => undefined);
     setOpen(false);
     router.refresh();
   }
