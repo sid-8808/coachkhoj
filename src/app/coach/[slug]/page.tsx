@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnquiryForm } from "@/components/PublicForms";
+import { LearningBadge } from "@/components/LearningBadge";
 import { Avatar, Breadcrumbs, Container, JsonLd, VerifiedBadge } from "@/components/ui";
 import { type Coach, getCoach, getPublicContact, getSports } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
@@ -149,6 +150,11 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-4xl font-semibold">{c.full_name}</h1>
                 {c.verified && <VerifiedBadge />}
+                {c.learning_badge && c.learning_badge_code && (
+                  <Link href={`/verify/${c.learning_badge_code}`} aria-label="Check this learning badge">
+                    <LearningBadge tier={c.learning_badge} />
+                  </Link>
+                )}
               </div>
               <p className="mt-1 text-muted">
                 {c.sport?.name} coach

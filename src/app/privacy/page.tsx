@@ -25,6 +25,12 @@ const DATA: [string, string, string, string][] = [
     "Until you change or delete them",
   ],
   [
+    "Course certificates (coaches who choose to earn a learning badge)",
+    "The course certificate file you upload, the course and completion date, and our review decision. Files are private: only you and CoachKhoj reviewers can open them",
+    "To check the course was completed and award the learning badge shown on your profile and certificate",
+    "Until you withdraw it or delete your account. Your badge level and approved course names stay on your public profile while it is published",
+  ],
+  [
     "Migrated coach profiles",
     "Name, photo, sport, city, experience, achievements, employment and qualifications the coach listed on the original CoachKhoj (2016–2026). Never date of birth or contact details",
     "To keep coaches' existing listings available on the new site",

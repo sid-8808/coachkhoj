@@ -13,7 +13,7 @@ function one(v: string | string[] | undefined) {
 
 export async function generateMetadata({ searchParams }: PageProps<"/coaches">): Promise<Metadata> {
   const sp = await searchParams;
-  const filtered = Boolean(one(sp.q) || one(sp.sport) || one(sp.city) || one(sp.page));
+  const filtered = Boolean(one(sp.q) || one(sp.sport) || one(sp.city) || one(sp.page) || one(sp.learning));
   return {
     title: "Search sports coaches",
     description: "Search free coach profiles by sport, city and name. Compare experience and fees, and contact coaches directly.",
@@ -27,12 +27,13 @@ export default async function CoachesPage({ searchParams }: PageProps<"/coaches"
   const q = one(sp.q);
   const sport = one(sp.sport);
   const city = one(sp.city);
+  const learning = one(sp.learning) === "1";
   const page = Math.max(1, Number(one(sp.page)) || 1);
 
   const [sports, cities, result, counts] = await Promise.all([
     getSports(),
     getCities(),
-    searchCoaches({ q, sport, city, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+    searchCoaches({ q, sport, city, learning, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
     getSportCityCounts(),
   ]);
 
@@ -46,6 +47,7 @@ export default async function CoachesPage({ searchParams }: PageProps<"/coaches"
     if (q) params.set("q", q);
     if (sport) params.set("sport", sport);
     if (city) params.set("city", city);
+    if (learning) params.set("learning", "1");
     if (p > 1) params.set("page", String(p));
     const s = params.toString();
     return `/coaches${s ? `?${s}` : ""}`;
@@ -68,7 +70,7 @@ export default async function CoachesPage({ searchParams }: PageProps<"/coaches"
       </p>
 
       <div className="mt-6">
-        <SearchForm sports={sports} cities={cities} defaults={{ q, sport, city }} compact />
+        <SearchForm sports={sports} cities={cities} defaults={{ q, sport, city, learning }} compact />
       </div>
 
       <div className="mt-8">

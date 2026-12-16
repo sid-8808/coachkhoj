@@ -30,6 +30,9 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           <Link href="/dashboard/enquiries" className="rounded-xl px-3 py-2 hover:bg-surface">
             Enquiries
           </Link>
+          <Link href="/dashboard/learning" className="rounded-xl px-3 py-2 hover:bg-surface">
+            My learning
+          </Link>
         </nav>
         <div className="flex items-center gap-3 text-sm text-muted">
           <span className="hidden sm:inline">{data.user.email}</span>

@@ -14,6 +14,9 @@ export async function GET() {
     coach ? sb.from("enquiries").select("*").eq("coach_id", coach.id) : Promise.resolve({ data: [] }),
     sb.from("consent_log").select("purpose,granted,notice_version,created_at").order("created_at"),
   ]);
+  const { data: completions } = await sb
+    .from("course_completions")
+    .select("completed_on,status,review_note,created_at,reviewed_at,proof_path,course:learning_resources(title,provider)");
 
   const body = {
     exported_at: new Date().toISOString(),
@@ -22,6 +25,7 @@ export async function GET() {
     private_contact: priv.data,
     enquiries_received: enquiries.data,
     consent_history: consents.data,
+    course_completions: completions,
   };
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {

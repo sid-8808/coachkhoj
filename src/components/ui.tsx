@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LearningBadge } from "@/components/LearningBadge";
 import { SportGlyph } from "@/components/SportArt";
 import type { CoachCard as CoachCardType } from "@/lib/data";
 import { formatFee } from "@/lib/site";
@@ -98,6 +99,7 @@ export function CoachCard({ coach }: { coach: CoachCardType }) {
         </p>
         {coach.headline && <p className="mt-1 line-clamp-2 text-sm text-ink/80">{coach.headline}</p>}
         <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+          {coach.learning_badge && <LearningBadge tier={coach.learning_badge} />}
           {coach.years_experience != null && (
             <span className="rounded-full bg-surface px-2 py-0.5">{coach.years_experience} yrs exp.</span>
           )}
@@ -146,11 +148,10 @@ export function CoachTile({ coach }: { coach: CoachCardType }) {
           {coach.sport_name}
           {coach.city_name ? ` · ${coach.city_name}` : ""}
         </p>
-        {coach.years_experience != null && (
-          <p className="mt-auto pt-2 text-xs">
-            <span className="rounded-full bg-surface px-2 py-0.5">{coach.years_experience} yrs exp.</span>
-          </p>
-        )}
+        <div className="mt-auto flex flex-wrap gap-1 pt-2 text-xs">
+          {coach.learning_badge && <LearningBadge tier={coach.learning_badge} />}
+          {coach.years_experience != null && <span className="rounded-full bg-surface px-2 py-0.5">{coach.years_experience} yrs exp.</span>}
+        </div>
       </div>
     </Link>
   );

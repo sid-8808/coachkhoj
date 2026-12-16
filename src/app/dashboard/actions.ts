@@ -152,6 +152,8 @@ export async function deleteAccount(fd: FormData) {
   const { data } = await sb.from("coaches").select("slug").eq("user_id", user.id).maybeSingle();
   const { data: files } = await sb.storage.from("coach-photos").list(user.id);
   if (files?.length) await sb.storage.from("coach-photos").remove(files.map((f) => `${user.id}/${f.name}`));
+  const { data: proofs } = await sb.storage.from("course-proofs").list(user.id, { limit: 1000 });
+  if (proofs?.length) await sb.storage.from("course-proofs").remove(proofs.map((f) => `${user.id}/${f.name}`));
   const { error } = await sb.rpc("delete_my_account");
   if (error) redirect("/dashboard?delete_error=1");
   await sb.auth.signOut();

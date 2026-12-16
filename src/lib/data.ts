@@ -1,4 +1,5 @@
 import "server-only";
+import type { BadgeTier } from "@/lib/badges";
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/clients";
 
@@ -23,6 +24,7 @@ export type CoachCard = {
   sport_name: string;
   city_slug: string | null;
   city_name: string | null;
+  learning_badge?: BadgeTier | null;
   total_count?: number;
 };
 
@@ -30,6 +32,10 @@ export type Achievement = { year?: string | number; title: string; source_url?: 
 export type Certification = { title: string; issuer?: string; year?: string | number };
 
 export type Coach = {
+  learning_badge: BadgeTier | null;
+  learning_badge_at: string | null;
+  learning_badge_code: string | null;
+  learning_courses: number;
   id: string;
   slug: string;
   full_name: string;
@@ -121,6 +127,7 @@ export async function searchCoaches(opts: {
   city?: string | null;
   limit?: number;
   offset?: number;
+  learning?: boolean;
 }): Promise<{ coaches: CoachCard[]; total: number }> {
   const db = publicClient();
   if (!db) return { coaches: [], total: 0 };
@@ -130,6 +137,7 @@ export async function searchCoaches(opts: {
     city: opts.city || null,
     lim: opts.limit ?? 24,
     off: opts.offset ?? 0,
+    learning: Boolean(opts.learning),
   });
   if (error || !data) return { coaches: [], total: 0 };
   const rows = data as CoachCard[];
@@ -277,4 +285,23 @@ export async function getLearningResources(): Promise<LearningResource[]> {
     .eq("active", true)
     .order("sort_order", { ascending: true });
   return (data as unknown as LearningResource[]) ?? [];
+}
+
+export type BadgeVerification = {
+  full_name: string;
+  slug: string;
+  sport_name: string;
+  learning_badge: BadgeTier | null;
+  learning_badge_at: string | null;
+  learning_courses: number;
+  published: boolean;
+  courses: { title: string; provider: string; completed_on: string }[];
+};
+
+export async function verifyBadge(code: string): Promise<BadgeVerification | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(code)) return null;
+  const db = publicClient();
+  if (!db) return null;
+  const { data } = await db.rpc("verify_learning_badge", { p_code: code });
+  return ((data as BadgeVerification[] | null) ?? [])[0] ?? null;
 }

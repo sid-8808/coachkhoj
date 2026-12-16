@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LearningBadge } from "@/components/LearningBadge";
 import { SportPhoto } from "@/components/SportPhoto";
+import { TIERS } from "@/lib/badges";
 import { ButtonLink, Container, EmptyState, JsonLd, SectionHeading } from "@/components/ui";
 import { getLearningResources, type LearningResource, type LearningTopic } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
@@ -147,6 +149,27 @@ export default async function Learn({ searchParams }: PageProps<"/learn">) {
             </EmptyState>
           )}
         </div>
+
+        <section id="badges" className="mt-14 rounded-3xl border border-line p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">CoachKhoj learning badges</p>
+          <h2 className="mt-2 font-display text-3xl font-semibold">Finish courses. Earn a badge parents can see.</h2>
+          <p className="mt-3 max-w-2xl text-muted">
+            Upload the certificate from each course you finish. A CoachKhoj reviewer checks it by hand. Your badge shows on your profile, puts you
+            higher in search, and comes with a certificate anyone can check online.
+          </p>
+          <ul className="mt-6 grid gap-3 md:grid-cols-3">
+            {TIERS.map((t) => (
+              <li key={t.tier} className="rounded-2xl bg-surface p-4 text-sm">
+                <LearningBadge tier={t.tier} />
+                <p className="mt-2 text-muted">{t.rule}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <ButtonLink href="/dashboard/learning">Track my courses</ButtonLink>
+            <span className="text-xs text-muted">Free. The badge recognises continued learning; it is not a coaching qualification.</span>
+          </div>
+        </section>
 
         <div className="mt-14 grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl bg-surface p-6">

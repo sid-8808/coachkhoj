@@ -8,7 +8,7 @@ export function SearchForm({
 }: {
   sports: Sport[];
   cities: City[];
-  defaults?: { q?: string; sport?: string; city?: string };
+  defaults?: { q?: string; sport?: string; city?: string; learning?: boolean };
   compact?: boolean;
 }) {
   const field = "h-12 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink outline-none focus:border-ink";
@@ -42,6 +42,10 @@ export function SearchForm({
       <button type="submit" className="h-12 rounded-xl bg-gold px-6 text-sm font-semibold text-ink hover:bg-gold-deep">
         Search
       </button>
+      <label className="flex items-center gap-2 px-2 pb-1 text-sm text-muted sm:col-span-full">
+        <input type="checkbox" name="learning" value="1" defaultChecked={defaults.learning} className="h-4 w-4 accent-ink" />
+        Only coaches who keep learning (CoachKhoj learning badge)
+      </label>
     </form>
   );
 }

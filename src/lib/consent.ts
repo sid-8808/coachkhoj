@@ -1,5 +1,5 @@
 /** Bump when the privacy notice changes materially; stored with every consent record. */
-export const NOTICE_VERSION = "2026-12-15";
+export const NOTICE_VERSION = "2026-12-16";
 
 export type Visibility = "hidden" | "after_enquiry" | "public";
 
