@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SportCollage, SportGlyph } from "@/components/SportArt";
 import { FeaturedCoach } from "@/components/FeaturedCoach";
 import { SearchForm } from "@/components/SearchForm";
 import { ButtonLink, CoachCard, Container, EmptyState, SectionHeading } from "@/components/ui";
@@ -20,7 +21,8 @@ export default async function Home() {
     <>
       {/* Hero */}
       <section className="border-b border-line bg-gradient-to-b from-gold-soft/60 to-white">
-        <Container className="py-16 sm:py-24">
+        <Container className="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_380px]">
+          <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Free · Non-profit · No commission</p>
           <h1 className="mt-4 max-w-3xl font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
             Find the right sports coach, near you.
@@ -33,15 +35,17 @@ export default async function Home() {
             <SearchForm sports={sports} cities={cities} />
           </div>
           <div className="mt-5 flex flex-wrap gap-2 text-sm">
-            {["cricket", "football", "badminton", "swimming", "tennis", "chess"].map((s) => {
+            {["cricket", "football", "badminton", "swimming", "tennis", "hockey"].map((s) => {
               const sp = sports.find((x) => x.slug === s);
               return sp ? (
                 <Link key={s} href={`/${seoSlug(s)}`} className="rounded-full border border-line bg-white px-3.5 py-1.5 hover:border-ink">
-                  {sp.emoji} {sp.name}
+                  {sp.name}
                 </Link>
               ) : null;
             })}
           </div>
+          </div>
+          <SportCollage sports={["cricket", "football", "badminton", "swimming", "athletics", "boxing"]} className="hidden w-full lg:block" />
         </Container>
       </section>
 
@@ -74,7 +78,9 @@ export default async function Home() {
                   href={`/${seoSlug(s.slug)}`}
                   className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3.5 text-sm font-medium hover:border-ink"
                 >
-                  <span className="text-xl" aria-hidden="true">{s.emoji}</span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface">
+                    <SportGlyph sport={s.slug} size={28} />
+                  </span>
                   {s.name}
                 </Link>
               </li>

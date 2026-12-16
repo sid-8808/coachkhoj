@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Avatar, ButtonLink, Container, EmptyState, JsonLd, SectionHeading } from "@/components/ui";
+import { SportArt } from "@/components/SportArt";
+import { ButtonLink, Container, EmptyState, JsonLd, SectionHeading } from "@/components/ui";
 import { getPosts } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
 
@@ -34,9 +35,11 @@ export default async function CoachStories() {
         <ol className="grid gap-4 md:grid-cols-2">
           {stories.map((s, i) => (
             <li key={s.slug}>
-              <Link href={`/coach-stories/${s.slug}`} className="flex h-full gap-4 rounded-2xl border border-line p-6 hover:border-ink">
-                <Avatar name={s.subject_name ?? s.title} src={null} size={56} />
-                <div className="min-w-0">
+              <Link href={`/coach-stories/${s.slug}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line hover:border-ink">
+                <div className="h-36 border-b border-line transition-transform duration-500 group-hover:scale-[1.02]">
+                  <SportArt sport={s.sport?.slug} />
+                </div>
+                <div className="min-w-0 p-6">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                     #{i + 1}
                     {s.sport ? ` · ${s.sport.name}` : ""}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { Avatar, Container, EmptyState, JsonLd, SectionHeading } from "@/components/ui";
+import { SportArt, SportCollage, SportGlyph } from "@/components/SportArt";
+import { Container, EmptyState, JsonLd, SectionHeading } from "@/components/ui";
 import { getNationalCoaches, type NationalCoach } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
 
@@ -37,11 +39,14 @@ export default async function NationalCoaches() {
           })),
         }}
       />
+      <div className="grid items-center gap-8 md:grid-cols-[1fr_280px]">
       <SectionHeading
         eyebrow="National coaches"
         title="Who coaches India's national teams"
         intro="The head coaches of India's senior national teams, sport by sport. Coaching roles change often, so each entry links to the public report it comes from."
       />
+        <SportCollage sports={["cricket", "hockey", "badminton", "boxing", "athletics", "archery"]} className="hidden w-full md:block" />
+      </div>
       {asOf && (
         <p className="-mt-4 mb-8 text-xs text-muted">
           Last checked {new Date(asOf).toLocaleDateString("en-IN", { dateStyle: "long" })}.
@@ -52,11 +57,22 @@ export default async function NationalCoaches() {
         <div className="space-y-10">
           {[...bySport.entries()].map(([slug, g]) => (
             <section key={slug} aria-labelledby={`sport-${slug}`}>
-              <h2 id={`sport-${slug}`} className="font-display text-2xl font-semibold">{g.name}</h2>
+              <div className="flex items-center gap-4">
+                <div className="h-16 w-28 shrink-0 overflow-hidden rounded-xl border border-line">
+                  <SportArt sport={slug} align="center" />
+                </div>
+                <h2 id={`sport-${slug}`} className="font-display text-2xl font-semibold">{g.name}</h2>
+              </div>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {g.list.map((c) => (
                   <li key={c.id} className="flex items-center gap-4 rounded-2xl border border-line p-5">
-                    <Avatar name={c.full_name} src={c.photo_url} size={64} />
+                    {c.photo_url ? (
+                      <Image src={c.photo_url} alt={c.full_name} width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
+                    ) : (
+                      <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-line bg-surface" aria-hidden="true">
+                        <SportGlyph sport={c.sport.slug} size={40} />
+                      </div>
+                    )}
                     <div className="min-w-0">
                       <p className="font-semibold text-ink">{c.full_name}</p>
                       <p className="text-sm text-muted">

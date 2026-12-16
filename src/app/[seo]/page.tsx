@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SportArt } from "@/components/SportArt";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, ButtonLink, CoachCard, Container, EmptyState, JsonLd } from "@/components/ui";
 import { getCities, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
@@ -117,10 +118,12 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
           ...(city ? [{ name: city.name }] : []),
         ]}
       />
-      <h1 className="mt-4 font-display text-4xl font-semibold sm:text-5xl">
-        <span aria-hidden="true">{sport.emoji} </span>
-        {title}
-      </h1>
+      <div className="mt-4 grid items-center gap-6 md:grid-cols-[1fr_300px]">
+        <h1 className="font-display text-4xl font-semibold sm:text-5xl">{title}</h1>
+        <div className="hidden h-36 overflow-hidden rounded-2xl border border-line md:block">
+          <SportArt sport={sport.slug} align="center" />
+        </div>
+      </div>
       <p className="mt-3 max-w-3xl text-muted">
         {total > 0
           ? `${total} ${sport.name.toLowerCase()} coach${total === 1 ? "" : "es"}${city ? ` in ${city.name}` : ""}${verified ? `, ${verified} verified` : ""}${feeRange ? `. Listed fees: ${feeRange}` : ""}. Coaches who have claimed their profile can be contacted for free.`
