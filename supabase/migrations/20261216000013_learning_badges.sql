@@ -112,7 +112,7 @@ create or replace function public.course_completions_guard()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'INSERT' then
-    if not public.is_admin() then
+    if not public.is_privileged() then
       new.status := 'pending'; new.review_note := null; new.reviewed_by := null; new.reviewed_at := null;
       new.user_id := auth.uid();
     end if;
