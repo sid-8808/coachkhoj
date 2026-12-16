@@ -65,9 +65,8 @@ export default async function Learn({ searchParams }: PageProps<"/learn">) {
   const topic = (typeof sp.topic === "string" ? sp.topic : "all") as LearningTopic | "all";
   const lang = typeof sp.lang === "string" ? sp.lang : "";
   const all = await getLearningResources();
-  const languages = [...new Set(all.flatMap((r) => r.languages))].sort((a, b) =>
-    a === "English" ? -1 : b === "English" ? 1 : a === "Hindi" ? -1 : b === "Hindi" ? 1 : a.localeCompare(b),
-  );
+  // Filter offers the site's working languages; cards still list every language a course has.
+  const languages = ["English", "Hindi"].filter((l) => all.some((r) => r.languages.includes(l)));
   const list = all.filter((r) => (topic === "all" || r.topic === topic) && (!lang || r.languages.includes(lang)));
   const href = (t: string, l: string) => {
     const q = new URLSearchParams();
