@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AuthLink } from "@/components/AuthLink";
 import { Container } from "@/components/ui";
+import { getSettings } from "@/lib/settings";
 import { SITE } from "@/lib/site";
 
 const NAV = [
@@ -25,13 +26,13 @@ export function Logo() {
   );
 }
 
-export function Header() {
+export async function Header() {
+  const settings = await getSettings();
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
       <div className="border-b border-line bg-surface">
         <Container className="py-1.5 text-center text-[11px] text-muted sm:text-xs">
-          <strong className="font-semibold text-ink">A free listing portal, not a coaching academy.</strong> Coaches are independent; you deal
-          with them directly.{" "}
+          <span className="text-ink">{settings.notice_bar}</span>{" "}
           <Link href="/about#how-it-works" className="underline">
             How it works
           </Link>
@@ -69,7 +70,8 @@ export function Header() {
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const settings = await getSettings();
   const year = new Date().getFullYear();
   return (
     <footer className="mt-24 border-t border-line bg-surface">
@@ -120,7 +122,7 @@ export function Footer() {
             © {year} {SITE.name}. A non-profit initiative by {SITE.owner}
           </span>
           <span>
-            Free for athletes. Free for coaches. No commission. Sport photos from{" "}
+            {settings.footer_tagline} Sport photos from{" "}
             <a href="https://unsplash.com/?utm_source=coachkhoj&utm_medium=referral" target="_blank" rel="noopener noreferrer" className="underline">
               Unsplash
             </a>

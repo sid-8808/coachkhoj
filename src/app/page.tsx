@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getSettings } from "@/lib/settings";
 import { SportPhoto } from "@/components/SportPhoto";
 import { HERO_PHOTO } from "@/lib/stock";
 import { FeaturedCoach } from "@/components/FeaturedCoach";
@@ -10,7 +11,8 @@ import { seoSlug } from "@/lib/site";
 export const revalidate = 900;
 
 export default async function Home() {
-  const [sports, cities, featured, latest, posts] = await Promise.all([
+  const [settings, sports, cities, featured, latest, posts] = await Promise.all([
+    getSettings(),
     getSports(),
     getCities(),
     getCoachOfTheDay(),
@@ -24,13 +26,12 @@ export default async function Home() {
       <section className="border-b border-line bg-gradient-to-b from-gold-soft/60 to-white">
         <Container className="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_380px]">
           <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Free coach directory · Not an academy · No commission</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">{settings.home_eyebrow}</p>
           <h1 className="mt-4 max-w-3xl font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
-            Find the right sports coach, near you.
+            {settings.home_headline}
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-ink/75">
-            Search coaches by sport and city, compare their experience and fees, and contact them directly. Free for athletes and
-            parents. Free for coaches.
+            {settings.home_subhead}
           </p>
           <div className="mt-8 max-w-4xl">
             <SearchForm sports={sports} cities={cities} />
