@@ -305,3 +305,13 @@ export async function verifyBadge(code: string): Promise<BadgeVerification | nul
   const { data } = await db.rpc("verify_learning_badge", { p_code: code });
   return ((data as BadgeVerification[] | null) ?? [])[0] ?? null;
 }
+
+export type CoachCourse = { title: string; provider: string; topic: string; sport_name: string | null; url: string; completed_on: string };
+
+/** Approved Learn-page courses for a published coach (public). */
+export async function getCoachLearning(coachId: string): Promise<CoachCourse[]> {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db.rpc("coach_learning", { p_coach: coachId });
+  return (data as CoachCourse[] | null) ?? [];
+}

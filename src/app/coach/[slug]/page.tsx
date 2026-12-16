@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnquiryForm } from "@/components/PublicForms";
 import { LearningBadge } from "@/components/LearningBadge";
+import { tierInfo } from "@/lib/badges";
 import { Avatar, Breadcrumbs, Container, JsonLd, VerifiedBadge } from "@/components/ui";
-import { type Coach, getCoach, getPublicContact, getSports } from "@/lib/data";
+import { type Coach, getCoach, getCoachLearning, getPublicContact, getSports } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -65,7 +66,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
   const { slug } = await params;
   const [c, sports] = await Promise.all([getCoach(slug), getSports()]);
   if (!c) notFound();
-  const publicContact = await getPublicContact(c.id);
+  const [publicContact, courses] = await Promise.all([getPublicContact(c.id), getCoachLearning(c.id)]);
   const unclaimed = c.source === "imported" && !c.user_id;
 
   const fee = formatFee(c.fee_min, c.fee_max, c.fee_unit, c.currency);
@@ -202,6 +203,48 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
                   <li key={`${x.title}-${i}`} className="rounded-xl border border-line p-3 text-sm">
                     <p className="font-semibold">{x.title}</p>
                     <p className="text-muted">{[x.issuer, x.year].filter(Boolean).join(" · ")}</p>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {courses.length > 0 && (
+            <Section title="Courses completed">
+              <p className="-mt-2 mb-3 text-sm text-muted">
+                Free courses from the{" "}
+                <Link href="/learn" className="underline">
+                  CoachKhoj Learn page
+                </Link>
+                . A CoachKhoj reviewer checked each certificate.
+                {c.learning_badge && c.learning_badge_code && (
+                  <>
+                    {" "}
+                    <Link href={`/verify/${c.learning_badge_code}`} className="underline">
+                      Check the {tierInfo(c.learning_badge).label} badge
+                    </Link>
+                    .
+                  </>
+                )}
+              </p>
+              {c.learning_badge && (
+                <div className="mb-4">
+                  <LearningBadge tier={c.learning_badge} size="lg" />
+                </div>
+              )}
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {courses.map((x) => (
+                  <li key={x.title} className="rounded-xl border border-line p-3 text-sm">
+                    <p className="font-semibold">
+                      <a href={x.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                        {x.title}
+                      </a>
+                    </p>
+                    <p className="text-muted">
+                      {[x.provider, x.sport_name, new Date(x.completed_on).toLocaleDateString("en-IN", { month: "short", year: "numeric" })]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
                   </li>
                 ))}
               </ul>
