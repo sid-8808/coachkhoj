@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { SportGlyph } from "@/components/SportArt";
-import { SportPhoto } from "@/components/SportPhoto";
-import { HERO_PHOTO } from "@/lib/stock";
-import { Container, EmptyState, JsonLd, SectionHeading } from "@/components/ui";
+import { Container, EmptyState, JsonLd } from "@/components/ui";
 import { getNationalCoaches, type NationalCoach } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
 
@@ -41,57 +38,57 @@ export default async function NationalCoaches() {
           })),
         }}
       />
-      <div className="grid items-center gap-8 md:grid-cols-[1fr_280px]">
-      <SectionHeading
-        eyebrow="National coaches"
-        title="Who coaches India's national teams"
-        intro="The head coaches of India's senior national teams, sport by sport. Coaching roles change often, so each entry links to the public report it comes from."
-      />
-        <div className="relative hidden h-48 overflow-hidden rounded-2xl border border-line md:block">
-          <SportPhoto photo={{ ...HERO_PHOTO }} sizes="280px" />
-        </div>
-      </div>
-      {asOf && (
-        <p className="-mt-4 mb-8 text-xs text-muted">
-          Last checked {new Date(asOf).toLocaleDateString("en-IN", { dateStyle: "long" })}.
+      <header className="max-w-3xl border-b border-line pb-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">National coaches</p>
+        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink md:text-5xl">Who coaches India&rsquo;s national teams</h1>
+        <p className="mt-4 text-base leading-relaxed text-muted">
+          The head coaches of India&rsquo;s senior national teams, sport by sport. Coaching roles change often, so each entry links to the public report it comes from.
         </p>
-      )}
+        {asOf && (
+          <p className="mt-4 text-xs text-muted">Last checked {new Date(asOf).toLocaleDateString("en-IN", { dateStyle: "long" })}</p>
+        )}
+      </header>
 
       {bySport.size ? (
-        <div className="space-y-10">
+        <div className="mt-12 space-y-14">
           {[...bySport.entries()].map(([slug, g]) => (
             <section key={slug} aria-labelledby={`sport-${slug}`}>
-              <div className="flex items-center gap-4">
-                <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-xl border border-line">
-                  <SportPhoto sport={slug} sizes="112px" credit={false} />
-                </div>
-                <h2 id={`sport-${slug}`} className="font-display text-2xl font-semibold">{g.name}</h2>
+              <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3">
+                <h2 id={`sport-${slug}`} className="font-display text-2xl font-semibold tracking-tight text-ink">{g.name}</h2>
+                <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted">
+                  {g.list.length} {g.list.length === 1 ? "coach" : "coaches"}
+                </span>
               </div>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {g.list.map((c) => (
-                  <li key={c.id} className="flex items-center gap-4 rounded-2xl border border-line p-5">
-                    {c.photo_url ? (
-                      <Image src={c.photo_url} alt={c.full_name} width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
-                    ) : (
-                      <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-line bg-surface" aria-hidden="true">
-                        <SportGlyph sport={c.sport.slug} size={40} />
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <p className="font-semibold text-ink">{c.full_name}</p>
-                      <p className="text-sm text-muted">
-                        {c.role} · {c.team}
-                      </p>
-                      <div className="mt-1 flex flex-wrap gap-x-3 text-xs">
-                        {c.source_url && (
-                          <a href={c.source_url} target="_blank" rel="noopener noreferrer nofollow" className="text-muted underline">
-                            Source
-                          </a>
-                        )}
-                        <Link href={`/contact?national=${encodeURIComponent(c.full_name)}`} className="font-semibold text-ink underline">
-                          Are you this coach?
-                        </Link>
-                      </div>
+                  <li key={c.id} className="group">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-line bg-surface">
+                      {c.photo_url ? (
+                        <Image
+                          src={c.photo_url}
+                          alt={c.full_name}
+                          fill
+                          sizes="(min-width:1280px) 220px, (min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="grid h-full w-full place-items-center" aria-hidden="true">
+                          <span className="font-display text-4xl font-semibold tracking-tight text-muted/60">{initials(c.full_name)}</span>
+                        </div>
+                      )}
+                    </div>
+                    <p className="mt-3 font-semibold leading-snug text-ink">{c.full_name}</p>
+                    <p className="mt-0.5 text-sm leading-snug text-muted">{c.role}</p>
+                    <p className="text-xs text-muted">{c.team}</p>
+                    <div className="mt-2 flex flex-wrap gap-x-3 text-xs">
+                      {c.source_url && (
+                        <a href={c.source_url} target="_blank" rel="noopener noreferrer nofollow" className="text-muted underline-offset-2 hover:underline">
+                          Source
+                        </a>
+                      )}
+                      <Link href={`/contact?national=${encodeURIComponent(c.full_name)}`} className="text-muted underline-offset-2 hover:text-ink hover:underline">
+                        Are you this coach?
+                      </Link>
                     </div>
                   </li>
                 ))}
@@ -117,4 +114,13 @@ export default async function NationalCoaches() {
       </div>
     </Container>
   );
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
 }
