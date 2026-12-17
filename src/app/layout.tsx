@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@vercel/analytics/next";
 import { CookieNotice } from "@/components/CookieNotice";
 import "./globals.css";
 import { Footer, Header } from "@/components/SiteChrome";
@@ -68,7 +67,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <CookieNotice />
-        <Analytics />
       </body>
     </html>
   );

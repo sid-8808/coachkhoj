@@ -1,46 +1,68 @@
 "use client";
 
+import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 
-const KEY = "ck_cookie_notice";
-const VERSION = "1";
+const KEY = "ck_cookie_choice";
+type Choice = "all" | "essential" | null;
 const listeners = new Set<() => void>();
 
-function read() {
+function read(): Choice {
   try {
-    return localStorage.getItem(KEY) === VERSION;
+    const v = localStorage.getItem(KEY);
+    return v === "all" || v === "essential" ? v : null;
   } catch {
-    return true; // storage blocked: don't nag
+    return "essential"; // storage blocked: treat as declined, don't nag
   }
 }
 function subscribe(cb: () => void) {
   listeners.add(cb);
   return () => listeners.delete(cb);
 }
+function save(v: Choice) {
+  try {
+    if (v) localStorage.setItem(KEY, v);
+    else localStorage.removeItem(KEY);
+  } catch {}
+  listeners.forEach((l) => l());
+}
+const useChoice = () => useSyncExternalStore(subscribe, read, () => "essential" as Choice);
 
-/** First-visit cookie notice. The site only uses essential sign-in cookies, so this informs rather than asks. */
+/** Cookie choice banner: Accept all, or essential only. Shown until the visitor chooses. */
 export function CookieNotice() {
-  const seen = useSyncExternalStore(subscribe, read, () => true);
-  if (seen) return null;
-  const dismiss = () => {
-    try {
-      localStorage.setItem(KEY, VERSION);
-    } catch {}
-    listeners.forEach((l) => l());
-  };
+  const choice = useChoice();
   return (
-    <div role="region" aria-label="Cookie notice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-2xl border border-line bg-white p-4 shadow-lg sm:flex sm:items-center sm:gap-4 sm:p-5">
-      <p className="text-sm text-ink">
-        <span className="font-semibold">Cookies on CoachKhoj.</span> We use only essential cookies that keep coaches signed in. No advertising or tracking
-        cookies; our visitor statistics are anonymous and cookie-free.{" "}
-        <Link href="/privacy" className="font-semibold underline">
-          Privacy policy
-        </Link>
-      </p>
-      <button onClick={dismiss} className="mt-3 w-full shrink-0 rounded-xl bg-gold px-5 py-2 text-sm font-semibold text-ink hover:bg-gold-deep sm:mt-0 sm:w-auto">
-        Got it
-      </button>
-    </div>
+    <>
+      {choice === "all" && <Analytics />}
+      {choice === null && (
+        <div role="region" aria-label="Cookie choice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-2xl border border-line bg-white p-4 shadow-lg sm:p-5">
+          <p className="text-sm text-ink">
+            <span className="font-semibold">Cookies on CoachKhoj.</span> Essential cookies keep coaches signed in and are always on. With your permission we
+            also count visits anonymously to improve the site. No advertising cookies.{" "}
+            <Link href="/privacy" className="font-semibold underline">
+              Privacy policy
+            </Link>
+          </p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <button onClick={() => save("essential")} className="rounded-xl border border-line px-5 py-2 text-sm font-semibold text-ink hover:border-ink">
+              Essential only
+            </button>
+            <button onClick={() => save("all")} className="rounded-xl bg-gold px-5 py-2 text-sm font-semibold text-ink hover:bg-gold-deep">
+              Accept all cookies
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Footer link that reopens the banner so visitors can change their choice. */
+export function CookieSettingsLink() {
+  return (
+    <button type="button" onClick={() => save(null)} className="underline">
+      Cookie settings
+    </button>
   );
 }

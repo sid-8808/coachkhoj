@@ -123,8 +123,10 @@ export default function Privacy() {
 
       <h2>6. Cookies and analytics</h2>
       <p>
-        We use only the cookies needed to keep coaches signed in. Visitors are not tracked: our page statistics are
-        aggregated and cookie-free.
+        Essential cookies keep coaches signed in and are always on. On your first visit we ask whether you accept all cookies
+        or essential only. If you accept, we count visits anonymously (Vercel Analytics, aggregated, no advertising and no
+        cross-site tracking). If you choose essential only, no statistics are collected. You can change your choice any time
+        with &ldquo;Cookie settings&rdquo; at the bottom of every page.
       </p>
 
       <h2>7. Your rights</h2>

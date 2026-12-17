@@ -4,6 +4,7 @@ import { AuthLink } from "@/components/AuthLink";
 import { Container } from "@/components/ui";
 import { getSettings } from "@/lib/settings";
 import { ImageRightsNotice } from "@/components/ImageRightsNotice";
+import { CookieSettingsLink } from "@/components/CookieNotice";
 import { SITE } from "@/lib/site";
 
 const NAV = [
@@ -120,7 +121,7 @@ export async function Footer() {
       <div className="border-t border-line">
         <Container className="flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:justify-between">
           <span>
-            © {year} {SITE.name}. A non-profit initiative by {SITE.owner}
+            © {year} {SITE.name}. A non-profit initiative by {SITE.owner} · <CookieSettingsLink />
           </span>
           <span>
             {settings.footer_tagline} Sport photos from{" "}
