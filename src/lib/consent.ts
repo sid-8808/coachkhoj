@@ -1,5 +1,11 @@
 /** Bump when the privacy notice changes materially; stored with every consent record. */
-export const NOTICE_VERSION = "2026-12-16";
+export const NOTICE_VERSION = "2026-12-17";
+
+/** What changed in the current notice. Shown to signed-in users until they acknowledge it. */
+export const NOTICE_CHANGES = [
+  "CoachKhoj is now run by Kridati Sports Foundation (a Section 8 non-profit company), which is the Data Fiduciary for your data.",
+  "Nothing else about how we collect, use or share your data has changed. Your contact-sharing choices stay exactly as you set them.",
+];
 
 export type Visibility = "hidden" | "after_enquiry" | "public";
 

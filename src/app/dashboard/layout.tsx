@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Container } from "@/components/ui";
 import { userClient } from "@/lib/supabase/clients";
+import { NOTICE_VERSION } from "@/lib/consent";
+import { NoticeUpdate } from "./NoticeUpdate";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,8 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   }
   const { data } = await sb.auth.getUser();
   if (!data.user) redirect("/login?next=/dashboard");
+  const { data: seen } = await sb.from("my_consents").select("notice_version").eq("purpose", "terms_privacy").maybeSingle();
+  const needsNotice = seen?.notice_version !== NOTICE_VERSION;
 
   return (
     <Container className="py-10">
@@ -41,6 +45,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           </form>
         </div>
       </div>
+      {needsNotice && <NoticeUpdate />}
       {children}
     </Container>
   );

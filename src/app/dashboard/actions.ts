@@ -161,3 +161,13 @@ export async function deleteAccount(fd: FormData) {
   revalidatePath("/");
   redirect("/?account_deleted=1");
 }
+
+/** Records that the signed-in user has seen the current privacy notice. */
+export async function acknowledgeNotice() {
+  const sb = await userClient();
+  if (!sb) return;
+  const { data } = await sb.auth.getUser();
+  if (!data.user) return;
+  await sb.from("consent_log").insert({ user_id: data.user.id, purpose: "terms_privacy", granted: true, notice_version: NOTICE_VERSION });
+  revalidatePath("/dashboard", "layout");
+}
