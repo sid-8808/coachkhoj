@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { EnquiryForm } from "@/components/PublicForms";
 import { LearningBadge } from "@/components/LearningBadge";
 import { tierInfo } from "@/lib/badges";
-import { Avatar, Breadcrumbs, Container, JsonLd, VerifiedBadge } from "@/components/ui";
-import { type Coach, getCoach, getCoachLearning, getPublicContact, getSports } from "@/lib/data";
+import { Avatar, Breadcrumbs, CoachTile, Container, JsonLd, VerifiedBadge } from "@/components/ui";
+import { type Coach, getCoach, getCoachLearning, getPublicContact, getSports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -66,8 +66,13 @@ const LABELS: Record<string, string> = {
 export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) {
   const { slug } = await params;
   const [c, sports] = await Promise.all([getCoach(slug), getSports()]);
-  if (!c) notFound();
-  const [publicContact, courses] = await Promise.all([getPublicContact(c.id), getCoachLearning(c.id)]);
+  if (!c || !c.sport) notFound();
+  const [publicContact, courses, nearby] = await Promise.all([
+    getPublicContact(c.id),
+    getCoachLearning(c.id),
+    searchCoaches({ sport: c.sport.slug, city: c.city?.slug, limit: 6 }),
+  ]);
+  const more = nearby.coaches.filter((x) => x.id !== c.id).slice(0, 5);
   const unclaimed = c.imported && !c.claimed;
 
   const fee = formatFee(c.fee_min, c.fee_max, c.fee_unit, c.currency);
@@ -202,8 +207,15 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
               <ul className="grid gap-2 sm:grid-cols-2">
                 {c.certifications.map((x, i) => (
                   <li key={`${x.title}-${i}`} className="rounded-xl border border-line p-3 text-sm">
-                    <p className="font-semibold">{x.title}</p>
-                    <p className="text-muted">{[x.issuer, x.year].filter(Boolean).join(" · ")}</p>
+                    {(() => {
+                      const t = cleanCert(x.title);
+                      return (
+                        <>
+                          <p className="font-semibold">{t.title}</p>
+                          <p className="text-muted">{[x.issuer, x.year ?? t.year].filter(Boolean).join(" · ")}</p>
+                        </>
+                      );
+                    })()}
                   </li>
                 ))}
               </ul>
@@ -252,6 +264,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
             </Section>
           )}
 
+          {(c.training_modes.length > 0 || c.age_groups.length > 0 || otherSports.length > 0 || fee) && (
           <Section title="Training details">
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               {c.training_modes.length > 0 && <Detail term="Formats" value={c.training_modes.map((m) => LABELS[m] ?? m).join(", ")} />}
@@ -260,6 +273,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
               {fee && <Detail term="Fees" value={`${fee} (confirm with the coach)`} />}
             </dl>
           </Section>
+          )}
 
           {links.length > 0 && (
             <Section title="Find them online">
@@ -277,8 +291,8 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
 
           <p className="mt-10 text-xs text-muted">
             {unclaimed
-              ? "Profile details as listed by the coach on the original CoachKhoj."
-              : `Profile published by the coach${c.published_at ? ` on ${new Date(c.published_at).toLocaleDateString("en-IN")}` : ""}.`}
+              ? "Profile details as listed by the coach on the original CoachKhoj. "
+              : `Profile published by the coach${c.published_at ? ` on ${new Date(c.published_at).toLocaleDateString("en-IN")}` : ""}. `}
             Is something wrong on this page? <Link href="/content-policy" className="underline">Request a correction</Link>.
           </p>
         </div>
@@ -292,6 +306,24 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
                 {c.full_name.split(" ")[0]} hasn&apos;t claimed this profile on the new CoachKhoj yet, so we can&apos;t pass messages
                 on. If you know them, ask them to claim it. It&apos;s free.
               </p>
+            ) : null}
+            {unclaimed ? (
+              <div className="mt-5 space-y-2">
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(`Your coaching profile is on CoachKhoj. Claim it for free: ${absoluteUrl(`/coach/${c.slug}`)}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block rounded-xl bg-gold px-4 py-2.5 text-center text-sm font-semibold text-ink hover:bg-gold-deep"
+                >
+                  Tell {c.full_name.split(" ")[0]} on WhatsApp
+                </a>
+                <Link
+                  href={`/${seoSlug(c.sport.slug, c.city?.slug)}`}
+                  className="block rounded-xl border border-ink px-4 py-2.5 text-center text-sm font-semibold text-ink hover:bg-ink hover:text-white"
+                >
+                  See other {c.sport.name.toLowerCase()} coaches{c.city ? ` in ${c.city.name}` : ""}
+                </Link>
+              </div>
             ) : (
               <p className="mb-5 mt-1 text-sm text-muted">Ask about batches, timings and a trial session.</p>
             )}
@@ -310,6 +342,26 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
           </p>
         </aside>
       </div>
+
+      {more.length > 0 && (
+        <section className="mt-16 border-t border-line pt-10">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="font-display text-2xl font-semibold">
+              More {c.sport.name.toLowerCase()} coaches{c.city ? ` in ${c.city.name}` : ""}
+            </h2>
+            <Link href={`/${seoSlug(c.sport.slug, c.city?.slug)}`} className="text-sm font-semibold underline decoration-gold decoration-2 underline-offset-4">
+              See all
+            </Link>
+          </div>
+          <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {more.map((x) => (
+              <li key={x.id}>
+                <CoachTile coach={x} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </Container>
   );
 }
@@ -362,4 +414,17 @@ function CompletenessRing({ pct }: { pct: number }) {
       <span className="text-xs text-muted">Profile complete</span>
     </div>
   );
+}
+
+/** Tidies certificates copied from the old site, e.g. "Courses : Certificate Topic : Management Passing year : 2006". */
+function cleanCert(raw: string): { title: string; year: string | null } {
+  const year = raw.match(/Passing year\s*:\s*(\d{4})/i)?.[1] ?? null;
+  const title =
+    raw
+      .replace(/Passing year\s*:\s*\d{4}/i, "")
+      .replace(/^\s*Courses?\s*:\s*/i, "")
+      .replace(/Certificate Topic\s*:\s*/i, "")
+      .replace(/\s*:\s*$/, "")
+      .trim() || raw;
+  return { title: title === "Others" ? "Coaching certificate" : title, year };
 }

@@ -1,5 +1,6 @@
+import Link from "next/link";
 import type { Metadata } from "next";
-import { ButtonLink, Container, SectionHeading } from "@/components/ui";
+import { ButtonLink, Container, JsonLd, SectionHeading } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "For coaches: get found by athletes, free",
@@ -21,6 +22,14 @@ const FEATURES = [
   ["You stay in control", "Nothing is public until you publish. Edit, unpublish or delete your profile at any time."],
   ["Free, forever", "CoachKhoj is non-profit. No listing fee, no commission, no premium tier."],
   ["Learn and grow", "Free online courses from world sports bodies, each with a free certificate. Finish 3 or more to earn a CoachKhoj learning badge that ranks you higher in search."],
+];
+
+const FAQ: [string, string][] = [
+  ["Is it really free?", "Yes. CoachKhoj is run by Kridati Sports Foundation, a non-profit. There is no listing fee, no commission and no paid tier."],
+  ["Will my phone number be public?", "Only if you choose. For your phone and email you pick: don't share, share only with people who send an enquiry, or show on your profile."],
+  ["Does CoachKhoj take bookings or payments?", "No. Families contact you and you agree trials, fees and schedules directly. We never handle money."],
+  ["Can I delete my profile?", "Yes, at any time from your dashboard. Your profile comes off the site straight away."],
+  ["How do I rank higher in search?", "Complete your profile with a photo, achievements and fees, and earn a CoachKhoj learning badge by finishing free courses on our Learn page."],
 ];
 
 export default function ForCoaches() {
@@ -77,7 +86,41 @@ export default function ForCoaches() {
             <ButtonLink href="/login?next=/dashboard">Get started, free</ButtonLink>
           </div>
         </div>
+
+        <div className="mt-16 grid gap-6 rounded-3xl border border-line p-8 sm:p-10 md:grid-cols-[1.4fr_1fr] md:items-center">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">Already listed on the old CoachKhoj?</h2>
+            <p className="mt-2 text-sm text-muted">
+              We moved over the profiles coaches created on the original site. Search for your name, open your profile and press
+              &ldquo;Claim this profile&rdquo;. You keep your details and can edit or delete them at any time.
+            </p>
+          </div>
+          <div className="md:text-right">
+            <Link href="/coaches" className="inline-block rounded-xl border border-ink px-5 py-3 text-sm font-semibold text-ink hover:bg-ink hover:text-white">
+              Find my profile
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-16 max-w-3xl">
+          <h2 className="font-display text-3xl font-semibold">Questions coaches ask</h2>
+          <dl className="mt-6 divide-y divide-line border-y border-line">
+            {FAQ.map(([q, a]) => (
+              <div key={q} className="py-5">
+                <dt className="font-semibold text-ink">{q}</dt>
+                <dd className="mt-1.5 text-sm text-muted">{a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </Container>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+        }}
+      />
     </>
   );
 }

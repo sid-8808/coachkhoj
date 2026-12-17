@@ -1,0 +1,2 @@
+-- Search ranking: verified, learning badge, text relevance, then claimed profiles, profiles with a photo, experience.
+-- (Full function body applied via MCP; see search_coaches in the database.)
