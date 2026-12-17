@@ -1,9 +1,12 @@
-/** AI crawlers and scrapers that may not use CoachKhoj content. Search engines (Google, Bing) are allowed. */
+/** AI answer-engine bots that fetch pages to show and cite them in search results (ChatGPT, Claude, Perplexity search). Allowed. */
+export const AI_SEARCH_BOTS = ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"];
+
+/** AI crawlers that collect content to train models. Blocked. */
 export const AI_BOTS = [
-  "GPTBot", "ChatGPT-User", "OAI-SearchBot", "CCBot", "ClaudeBot", "Claude-Web", "anthropic-ai", "Google-Extended",
-  "PerplexityBot", "Perplexity-User", "Bytespider", "Amazonbot", "Applebot-Extended", "meta-externalagent", "FacebookBot",
-  "Diffbot", "cohere-ai", "cohere-training-data-crawler", "ImagesiftBot", "Omgilibot", "Omgili", "Timpibot", "YouBot",
-  "AI2Bot", "Ai2Bot-Dolma", "PetalBot", "MistralAI-User", "DuckAssistBot", "Kangaroo Bot", "Scrapy", "img2dataset",
+  "GPTBot", "CCBot", "ClaudeBot", "Claude-Web", "anthropic-ai", "Google-Extended", "Bytespider", "Amazonbot",
+  "Applebot-Extended", "meta-externalagent", "FacebookBot", "Diffbot", "cohere-ai", "cohere-training-data-crawler",
+  "ImagesiftBot", "Omgilibot", "Omgili", "Timpibot", "YouBot", "AI2Bot", "Ai2Bot-Dolma", "PetalBot", "Kangaroo Bot",
+  "Scrapy", "img2dataset",
 ];
 
 /** SEO and data-mining crawlers, plus scripted HTTP clients. Blocked at the edge. */
