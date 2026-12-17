@@ -157,11 +157,12 @@ export function CoachTile({ coach }: { coach: CoachCardType }) {
   );
 }
 
-export function SectionHeading({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: string }) {
+export function SectionHeading({ eyebrow, title, intro, as = "h2" }: { eyebrow?: string; title: string; intro?: string; as?: "h1" | "h2" }) {
+  const H = as;
   return (
     <div className="mb-8 max-w-2xl">
       {eyebrow && <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-muted">{eyebrow}</p>}
-      <h2 className="font-display text-3xl font-semibold leading-tight text-ink sm:text-4xl">{title}</h2>
+      <H className={`font-display font-semibold leading-tight text-ink ${as === "h1" ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl"}`}>{title}</H>
       {intro && <p className="mt-3 text-muted">{intro}</p>}
     </div>
   );

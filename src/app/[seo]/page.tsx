@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs, ButtonLink, CoachTile, Container, EmptyState, JsonLd } from "@/components/ui";
 import { getCities, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
+import { photoUrl, sportPhoto } from "@/lib/stock";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -37,7 +38,16 @@ export async function generateMetadata({ params }: PageProps<"/[seo]">): Promise
     description: `Find ${total > 0 ? `${total} ` : ""}${r.sport.name.toLowerCase()} coaches${where}. Compare experience, certifications and fees, and contact coaches directly for free on ${SITE.name}.`,
     alternates: { canonical: `/${seo}` },
     robots: total >= SITE.minCoachesToIndex ? undefined : { index: false, follow: true },
-    openGraph: { title, url: absoluteUrl(`/${seo}`) },
+    openGraph: {
+      title,
+      url: absoluteUrl(`/${seo}`),
+      siteName: SITE.name,
+      type: "website",
+      images: (() => {
+        const ph = sportPhoto(r.sport.slug);
+        return ph ? [{ url: photoUrl(ph, 1200), width: 1200, alt: ph.alt }] : ["/opengraph-image"];
+      })(),
+    },
   };
 }
 

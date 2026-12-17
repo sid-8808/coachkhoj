@@ -8,7 +8,7 @@ import { absoluteUrl } from "@/lib/site";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Coach stories: 10 motivational stories of coaches from around the world",
+  title: "Coach stories: 10 coaches who changed sport",
   description:
     "True stories of coaches who changed lives, from Shivaji Park and Balali village to UCLA and Brighton. What every coach can learn from them.",
   alternates: { canonical: "/coach-stories" },
@@ -26,7 +26,7 @@ export default async function CoachStories() {
           itemListElement: stories.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(`/coach-stories/${s.slug}`), name: s.title })),
         }}
       />
-      <SectionHeading
+      <SectionHeading as="h1"
         eyebrow="Coach stories"
         title="The coaches who changed everything"
         intro="Ten true stories of coaches, from India and around the world, who built champions out of belief, patience and grit. Each story links to its public sources."

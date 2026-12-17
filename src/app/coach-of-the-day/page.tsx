@@ -20,7 +20,7 @@ export default async function CoachOfTheDayPage() {
 
   return (
     <Container className="py-12">
-      <SectionHeading
+      <SectionHeading as="h1"
         eyebrow="Recognition"
         title="Coach of the Day"
         intro="The people who build athletes rarely get the spotlight. Every day we feature one coach, from a different sport where we can."

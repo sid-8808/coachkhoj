@@ -4,21 +4,36 @@ import { SportPhoto } from "@/components/SportPhoto";
 import { HERO_PHOTO } from "@/lib/stock";
 import { FeaturedCoach } from "@/components/FeaturedCoach";
 import { SearchForm } from "@/components/SearchForm";
-import { ButtonLink, CoachCard, Container, EmptyState, SectionHeading } from "@/components/ui";
-import { getCities, getCoachOfTheDay, getLatestCoaches, getPosts, getSports } from "@/lib/data";
+import { StoryCover } from "@/components/StoryCover";
+import { ButtonLink, CoachTile, Container, SectionHeading } from "@/components/ui";
+import { getCities, getCoachOfTheDay, getLearningResources, getPosts, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
 import { seoSlug } from "@/lib/site";
 
 export const revalidate = 900;
 
 export default async function Home() {
-  const [settings, sports, cities, featured, latest, posts] = await Promise.all([
+  const [settings, sports, cities, featured, posts, stories, counts, courses, all] = await Promise.all([
     getSettings(),
     getSports(),
     getCities(),
     getCoachOfTheDay(),
-    getLatestCoaches(6),
     getPosts(3, "guide"),
+    getPosts(3, "story"),
+    getSportCityCounts(),
+    getLearningResources(),
+    searchCoaches({ limit: 1 }),
   ]);
+
+  // Coaches per sport, so the grid only shows sports people can actually find coaches in.
+  const perSport = new Map<string, number>();
+  for (const r of counts) perSport.set(r.sport_slug, (perSport.get(r.sport_slug) ?? 0) + r.coaches);
+  const liveSports = sports.filter((s) => (perSport.get(s.slug) ?? 0) > 0).sort((a, b) => (perSport.get(b.slug) ?? 0) - (perSport.get(a.slug) ?? 0));
+  const cityCount = new Set(counts.map((r) => r.city_slug)).size;
+
+  // One coach from each of the ten biggest sports: a varied first look at the directory.
+  const spotlight = (await Promise.all(liveSports.slice(0, 10).map((s) => searchCoaches({ sport: s.slug, limit: 1 }))))
+    .map((r) => r.coaches[0])
+    .filter(Boolean);
 
   return (
     <>
@@ -46,6 +61,20 @@ export default async function Home() {
               ) : null;
             })}
           </div>
+          <dl className="mt-10 grid max-w-xl grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
+            {[
+              [all.total, "coaches listed"],
+              [liveSports.length, "sports"],
+              [cityCount, "cities"],
+              [courses.length, "free courses"],
+            ].map(([n, l]) => (
+              <div key={l as string}>
+                <dt className="sr-only">{l}</dt>
+                <dd className="font-display text-3xl font-semibold text-ink">{n}</dd>
+                <dd className="text-xs uppercase tracking-[0.14em] text-muted">{l}</dd>
+              </div>
+            ))}
+          </dl>
           </div>
           <div className="relative hidden h-[420px] overflow-hidden rounded-3xl border border-line lg:block">
             <SportPhoto photo={HERO_PHOTO} sizes="380px" priority />
@@ -94,30 +123,26 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* Coach of the Day */}
-      <section>
-        <Container className="py-16">
-          <SectionHeading
-            eyebrow="Recognition"
-            title="Coach of the Day"
-            intro="Every day we spotlight a coach who builds athletes, from district grounds to national camps."
-          />
-          {featured ? (
+      {/* Coach of the Day: only when there is one */}
+      {featured && (
+        <section>
+          <Container className="py-16">
+            <SectionHeading
+              eyebrow="Recognition"
+              title="Coach of the Day"
+              intro="Every day we spotlight a coach who builds athletes, from district grounds to national camps."
+            />
             <FeaturedCoach coach={featured.coach} date={featured.date} story={featured.story} />
-          ) : (
-            <EmptyState title="Our first Coach of the Day is coming soon">
-              Coaches who publish a profile can be featured. <Link className="underline" href="/nominate">Nominate a coach</Link>.
-            </EmptyState>
-          )}
-        </Container>
-      </section>
+          </Container>
+        </section>
+      )}
 
       {/* Sports */}
       <section className="bg-surface">
         <Container className="py-16">
-          <SectionHeading eyebrow="Browse" title="Coaches for every sport" />
+          <SectionHeading eyebrow="Browse by sport" title="Coaches for every sport" />
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {sports.slice(0, 20).map((s) => (
+            {liveSports.slice(0, 15).map((s) => (
               <li key={s.slug}>
                 <Link
                   href={`/${seoSlug(s.slug)}`}
@@ -126,7 +151,10 @@ export default async function Home() {
                   <span className="relative block h-24 overflow-hidden bg-surface">
                     <SportPhoto sport={s.slug} sizes="(min-width: 1024px) 220px, 50vw" credit={false} className="transition-transform duration-500 group-hover:scale-105" />
                   </span>
-                  <span className="block px-4 py-3">{s.name}</span>
+                  <span className="flex items-baseline justify-between gap-2 px-4 py-3">
+                    <span>{s.name}</span>
+                    <span className="text-xs text-muted">{perSport.get(s.slug)}</span>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -139,59 +167,86 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* Latest coaches */}
-      <section>
-        <Container className="py-16">
-          <SectionHeading eyebrow="New on CoachKhoj" title="Recently joined coaches" />
-          {latest.length ? (
-            <div className="grid gap-4 md:grid-cols-2">
-              {latest.map((c) => (
-                <CoachCard key={c.id} coach={c} />
-              ))}
+      {/* Spotlight across sports */}
+      {spotlight.length > 0 && (
+        <section>
+          <Container className="py-16">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading eyebrow="On CoachKhoj" title="Coaches across India" intro="A coach from each of our biggest sports. Open a profile to see their experience and achievements." />
+              <Link href="/coaches" className="mb-8 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-4">
+                Browse all {all.total} coaches
+              </Link>
             </div>
-          ) : (
-            <EmptyState title="Coaches are joining now">Are you a coach? Be one of the first on CoachKhoj.</EmptyState>
-          )}
-        </Container>
-      </section>
-
-      {/* How it works */}
-      <section className="bg-surface">
-        <Container className="grid gap-10 py-16 md:grid-cols-2">
-          <div>
-            <SectionHeading eyebrow="For athletes & parents" title="How it works" />
-            <ol className="space-y-5">
-              {[
-                ["Search", "Pick a sport and your city to see coaches near you."],
-                ["Compare", "Check experience, certifications, achievements and fees."],
-                ["Contact", "Send an enquiry. The coach replies to you directly. No fees, ever."],
-              ].map(([t, d], i) => (
-                <li key={t} className="flex gap-4">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold font-bold">{i + 1}</span>
-                  <div>
-                    <p className="font-semibold">{t}</p>
-                    <p className="text-sm text-muted">{d}</p>
-                  </div>
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {spotlight.map((c) => (
+                <li key={c.id}>
+                  <CoachTile coach={c} />
                 </li>
               ))}
-            </ol>
-          </div>
+            </ul>
+          </Container>
+        </section>
+      )}
+
+      {/* For coaches + Learn */}
+      <section className="bg-surface">
+        <Container className="grid gap-5 py-16 lg:grid-cols-2">
           <div className="rounded-3xl bg-ink p-8 text-white sm:p-10">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">For coaches</p>
             <h2 className="mt-3 font-display text-3xl font-semibold">Get found by athletes. Free.</h2>
             <p className="mt-3 text-white/75">
-              Create your profile in five minutes. You control what is public, enquiries come straight to you, and there is no
-              commission.
+              Create your profile in five minutes. You decide what is public, enquiries come straight to you, and there is no commission. Ever.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <ButtonLink href="/login?next=/dashboard">Create free profile</ButtonLink>
               <Link href="/for-coaches" className="rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold hover:border-white">
-                Learn more
+                Why coaches join
+              </Link>
+            </div>
+          </div>
+          <div className="rounded-3xl border border-line bg-white p-8 sm:p-10">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted">Learn and grow</p>
+            <h2 className="mt-3 font-display text-3xl font-semibold text-ink">{courses.length} free courses. Free certificates.</h2>
+            <p className="mt-3 text-muted">
+              Hand-picked courses from FIFA, World Athletics, the ICC, BWF, WADA and more. Finish three and earn a CoachKhoj learning badge on your profile.
+            </p>
+            <div className="mt-6">
+              <Link href="/learn" className="inline-block rounded-xl border border-ink px-5 py-3 text-sm font-semibold text-ink hover:bg-ink hover:text-white">
+                Browse free courses
               </Link>
             </div>
           </div>
         </Container>
       </section>
+
+      {/* Coach stories */}
+      {stories.length > 0 && (
+        <section>
+          <Container className="py-16">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading eyebrow="Coach stories" title="The coaches who changed everything" />
+              <Link href="/coach-stories" className="mb-8 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-4">
+                All stories
+              </Link>
+            </div>
+            <ul className="grid gap-5 md:grid-cols-3">
+              {stories.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/coach-stories/${p.slug}`} className="group block overflow-hidden rounded-2xl border border-line hover:border-ink">
+                    <span className="relative block aspect-[16/10] overflow-hidden bg-surface">
+                      <StoryCover post={p} sizes="(min-width: 768px) 33vw, 100vw" inLink />
+                    </span>
+                    <span className="block p-5">
+                      <span className="block font-display text-xl font-semibold leading-snug text-ink">{p.title}</span>
+                      {p.excerpt && <span className="mt-2 block text-sm text-muted">{p.excerpt}</span>}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
 
       {/* Guides */}
       {posts.length > 0 && (

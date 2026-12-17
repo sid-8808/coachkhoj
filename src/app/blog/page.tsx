@@ -15,7 +15,7 @@ export default async function BlogIndex() {
   const posts = await getPosts(50, "guide");
   return (
     <Container className="py-12">
-      <SectionHeading eyebrow="Guides" title="The CoachKhoj blog" intro="Practical advice for athletes, parents and coaches." />
+      <SectionHeading as="h1" eyebrow="Guides" title="The CoachKhoj blog" intro="Practical advice for athletes, parents and coaches." />
       {posts.length ? (
         <div className="grid gap-4 md:grid-cols-2">
           {posts.map((p) => (

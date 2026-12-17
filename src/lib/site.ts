@@ -2,7 +2,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.coachk
 
 export const SITE = {
   name: "CoachKhoj",
-  tagline: "Find a verified sports coach near you",
+  tagline: "Find a sports coach near you, free",
   description:
     "CoachKhoj is a free listing portal for independent sports coaches, not a coaching academy. Search by sport and city, compare coaches and contact them directly. No bookings, no commission.",
   owner: "Kridati Sports Foundation",
