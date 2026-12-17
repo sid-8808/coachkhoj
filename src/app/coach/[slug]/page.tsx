@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContactReveal } from "./ContactReveal";
 import { notFound } from "next/navigation";
 import { EnquiryForm } from "@/components/PublicForms";
 import { LearningBadge } from "@/components/LearningBadge";
@@ -67,7 +68,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
   const [c, sports] = await Promise.all([getCoach(slug), getSports()]);
   if (!c) notFound();
   const [publicContact, courses] = await Promise.all([getPublicContact(c.id), getCoachLearning(c.id)]);
-  const unclaimed = c.source === "imported" && !c.user_id;
+  const unclaimed = c.imported && !c.claimed;
 
   const fee = formatFee(c.fee_min, c.fee_max, c.fee_unit, c.currency);
   const pct = completeness(c);
@@ -297,16 +298,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
             {publicContact && (
               <div className="mb-5 rounded-2xl bg-white p-4 text-sm">
                 <p className="font-semibold">Contact directly</p>
-                {publicContact.phone && (
-                  <p className="mt-1">
-                    Phone: <a className="underline" href={`tel:${publicContact.phone}`}>{publicContact.phone}</a>
-                  </p>
-                )}
-                {publicContact.email && (
-                  <p className="mt-1">
-                    Email: <a className="underline" href={`mailto:${publicContact.email}`}>{publicContact.email}</a>
-                  </p>
-                )}
+                <ContactReveal coachId={c.id} hasPhone={Boolean(publicContact.phone)} hasEmail={Boolean(publicContact.email)} />
                 <p className="mt-2 text-xs text-muted">Shared publicly by the coach. Or send an enquiry below.</p>
               </div>
             )}

@@ -1,9 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY as key, SUPABASE_URL as url } from "@/lib/supabase/config";
+import { isBlockedAgent } from "@/lib/bots";
 
-/** Keeps the Supabase session fresh on signed-in routes and guards the dashboard. */
+const AUTH_PATHS = /^\/(dashboard|admin|claim|auth)(\/|$)/;
+
+/** Blocks AI crawlers and scrapers on every page; keeps the Supabase session fresh on signed-in routes. */
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  if (path !== "/robots.txt" && isBlockedAgent(request.headers.get("user-agent"))) {
+    return new NextResponse("Automated access to CoachKhoj is not allowed.", { status: 403, headers: { "X-Robots-Tag": "noindex" } });
+  }
+  if (!AUTH_PATHS.test(path)) return NextResponse.next();
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -27,5 +36,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/claim/:path*", "/auth/:path*"],
+  // Every page except static files and images.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|logo.png|.*\\.(?:png|jpg|jpeg|webp|svg|ico|txt|xml)$).*)"],
 };

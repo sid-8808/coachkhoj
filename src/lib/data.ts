@@ -61,9 +61,8 @@ export type Coach = {
   youtube_url: string | null;
   linkedin_url: string | null;
   status: "draft" | "published" | "suspended";
-  source: "self" | "invited" | "imported";
-  user_id: string | null;
-  legacy_id: number | null;
+  claimed: boolean;
+  imported: boolean;
   verified: boolean;
   featured_opt_in: boolean;
   published_at: string | null;
@@ -107,7 +106,6 @@ export type NationalCoach = {
 
 export type SportCityCount = { sport_slug: string; sport_name: string; city_slug: string; city_name: string; coaches: number };
 
-const COACH_SELECT = "*, sport:sports(slug,name), city:cities(slug,name,state,country)";
 
 export const getSports = cache(async (): Promise<Sport[]> => {
   const db = publicClient();
@@ -149,15 +147,15 @@ export async function searchCoaches(opts: {
 export const getCoach = cache(async (slug: string): Promise<Coach | null> => {
   const db = publicClient();
   if (!db) return null;
-  const { data } = await db.from("coaches").select(COACH_SELECT).eq("slug", slug).eq("status", "published").maybeSingle();
-  return (data as Coach) ?? null;
+  const { data } = await db.rpc("public_coach", { p_slug: slug });
+  return (data as Coach | null) ?? null;
 });
 
 export async function getCoachById(id: string): Promise<Coach | null> {
   const db = publicClient();
   if (!db) return null;
-  const { data } = await db.from("coaches").select(COACH_SELECT).eq("id", id).eq("status", "published").maybeSingle();
-  return (data as Coach) ?? null;
+  const { data } = await db.rpc("public_coach", { p_id: id });
+  return (data as Coach | null) ?? null;
 }
 
 export async function getCoachOfTheDay(date?: string): Promise<{ coach: Coach; story: string | null; date: string } | null> {
@@ -190,7 +188,7 @@ export async function getRecentFeatures(days = 7) {
 export const getSportCityCounts = cache(async (): Promise<SportCityCount[]> => {
   const db = publicClient();
   if (!db) return [];
-  const { data } = await db.from("sport_city_counts").select("*").order("coaches", { ascending: false });
+  const { data } = await db.rpc("sport_city_counts_list");
   return (data as SportCityCount[]) ?? [];
 });
 
@@ -241,7 +239,7 @@ export async function getNationalCoaches(): Promise<NationalCoach[]> {
 export const getAllPublishedCoachSlugs = async (): Promise<{ slug: string; updated_at: string }[]> => {
   const db = publicClient();
   if (!db) return [];
-  const { data } = await db.from("coaches").select("slug,updated_at").eq("status", "published").limit(50000);
+  const { data } = await db.rpc("published_coach_slugs");
   return (data as { slug: string; updated_at: string }[]) ?? [];
 };
 
@@ -256,8 +254,8 @@ export async function getPublicContact(coachId: string): Promise<{ email: string
 export async function getSlugByLegacyId(id: number): Promise<string | null> {
   const db = publicClient();
   if (!db) return null;
-  const { data } = await db.from("coaches").select("slug").eq("legacy_id", id).eq("status", "published").maybeSingle();
-  return (data?.slug as string) ?? null;
+  const { data } = await db.rpc("public_coach", { p_legacy: id });
+  return ((data as Coach | null)?.slug as string) ?? null;
 }
 
 export type LearningTopic = "general" | "safety" | "sport";
