@@ -11,7 +11,8 @@ export const metadata: Metadata = {
 };
 
 const DATA: [string, string, string, string][] = [
-  ["Coach sign-in", "Email address", "To sign you in and send enquiry alerts", "Until you delete your account"],
+  ["Coach sign-in", "Email address, or mobile number if you sign in by SMS", "To sign you in and send enquiry alerts", "Until you delete your account"],
+  ["Sign-in with Google, Apple or Facebook", "Your name and email address from that account (nothing else, and we never post for you)", "To sign you in", "Until you delete your account"],
   [
     "Coach profile",
     "Name, photo, sport, city, area, experience, certifications, achievements, fees, languages, links",
