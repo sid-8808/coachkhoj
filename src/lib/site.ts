@@ -5,7 +5,7 @@ export const SITE = {
   tagline: "Find a verified sports coach near you",
   description:
     "CoachKhoj is a free listing portal for independent sports coaches, not a coaching academy. Search by sport and city, compare coaches and contact them directly. No bookings, no commission.",
-  owner: "Kridati Sports Management Pvt. Ltd.",
+  owner: "Kridati Sports Foundation",
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@coachkhoj.com",
   /** Minimum published coaches before a sport x city page is indexed by search engines. */
   minCoachesToIndex: 3,

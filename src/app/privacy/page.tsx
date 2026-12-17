@@ -54,7 +54,7 @@ export default function Privacy() {
     <StaticPage title="Privacy policy" intro={`Version ${NOTICE_VERSION}. Written in plain language under India's Digital Personal Data Protection Act, 2023 and the DPDP Rules, 2025.`}>
       <h2>1. Who we are</h2>
       <p>
-        {SITE.name} is a free, non-profit directory of sports coaches run by <strong>{SITE.owner}</strong> For the personal data
+        {SITE.name} is a free, non-profit directory of sports coaches run by <strong>{SITE.owner}</strong>. For the personal data
         described here, we are the <strong>Data Fiduciary</strong>: we decide why and how it is processed.
       </p>
 
