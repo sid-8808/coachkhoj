@@ -14,7 +14,7 @@ type Row = { feature_date: string; approved: boolean; story_md: string | null; c
 
 export default async function Featured({ searchParams }: PageProps<"/admin/featured">) {
   const sp = await searchParams;
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("featured");
   const { today, weekAgo } = dates();
   const { data } = await sb
     .from("featured_coaches")

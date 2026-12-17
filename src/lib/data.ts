@@ -315,3 +315,19 @@ export async function getCoachLearning(coachId: string): Promise<CoachCourse[]> 
   const { data } = await db.rpc("coach_learning", { p_coach: coachId });
   return (data as CoachCourse[] | null) ?? [];
 }
+
+export type Review = { id: string; display_name: string; rating: number; body: string; created_at: string };
+
+/** Approved reviews for one coach (moderated; only enquirers can write them). */
+export async function getApprovedReviews(coachId: string): Promise<Review[]> {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("reviews")
+    .select("id,display_name,rating,body,created_at")
+    .eq("coach_id", coachId)
+    .eq("status", "approved")
+    .order("created_at", { ascending: false })
+    .limit(50);
+  return (data as Review[]) ?? [];
+}

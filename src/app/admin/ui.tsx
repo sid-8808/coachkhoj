@@ -36,20 +36,10 @@ export function ConfirmButton({ children, message }: { children: React.ReactNode
   );
 }
 
-const NAV = [
-  ["/admin", "Overview"],
-  ["/admin/content", "Stories & guides"],
-  ["/admin/courses", "Learn courses"],
-  ["/admin/national", "National coaches"],
-  ["/admin/coaches", "Coach profiles"],
-  ["/admin/featured", "Coach of the Day"],
-  ["/admin/inbox", "Inbox"],
-  ["/admin/proofs", "Certificates"],
-  ["/admin/settings", "Site settings"],
-] as const;
 
-export function AdminNav() {
+export function AdminNav({ items }: { items: [string, string][] }) {
   const path = usePathname();
+  const NAV: [string, string][] = [["/admin", "Overview"], ...items];
   return (
     <nav aria-label="Admin" className="flex gap-1 overflow-x-auto lg:flex-col">
       {NAV.map(([href, label]) => {

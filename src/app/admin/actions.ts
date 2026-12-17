@@ -8,7 +8,7 @@ const revalidateSite = () => revalidatePath("/", "layout");
 
 // ---------- Posts (stories & guides) ----------
 export async function savePost(fd: FormData) {
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("content");
   const id = text(fd, "id", 40);
   const title = text(fd, "title", 200) ?? "Untitled";
   const kind = text(fd, "kind", 10) === "story" ? "story" : "guide";
@@ -37,7 +37,7 @@ export async function savePost(fd: FormData) {
 }
 
 export async function deletePost(fd: FormData) {
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("content");
   const id = text(fd, "id", 40);
   if (id) await sb.from("posts").delete().eq("id", id);
   revalidateSite();
@@ -46,7 +46,7 @@ export async function deletePost(fd: FormData) {
 
 // ---------- Learn courses ----------
 export async function saveCourse(fd: FormData) {
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("courses");
   const id = text(fd, "id", 40);
   const topic = text(fd, "topic", 10);
   const row = {
@@ -73,7 +73,7 @@ export async function saveCourse(fd: FormData) {
 
 // ---------- National coaches ----------
 export async function saveNational(fd: FormData) {
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("national");
   const id = text(fd, "id", 40);
   const row = {
     sport_id: num(fd, "sport_id") ?? 1,
@@ -96,7 +96,7 @@ export async function saveNational(fd: FormData) {
 
 // ---------- Coach moderation ----------
 export async function moderateCoach(fd: FormData) {
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("coaches");
   const id = text(fd, "id", 40);
   const action = text(fd, "action", 20);
   if (!id) return;
@@ -115,7 +115,7 @@ export async function moderateCoach(fd: FormData) {
 
 // ---------- Coach of the Day ----------
 export async function saveFeature(fd: FormData) {
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("featured");
   const date = text(fd, "feature_date", 10);
   const slug = text(fd, "coach_slug", 120);
   if (!date || !slug) redirect(`/admin/featured?error=${encodeURIComponent("Pick a date and a coach.")}`);
@@ -130,7 +130,7 @@ export async function saveFeature(fd: FormData) {
 }
 
 export async function deleteFeature(fd: FormData) {
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("featured");
   const date = text(fd, "feature_date", 10);
   if (date) await sb.from("featured_coaches").delete().eq("feature_date", date);
   revalidateSite();
@@ -139,7 +139,7 @@ export async function deleteFeature(fd: FormData) {
 
 // ---------- Inbox ----------
 export async function markHandled(fd: FormData) {
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("inbox");
   const id = text(fd, "id", 40);
   const table = text(fd, "table", 30);
   const undo = bool(fd, "undo");
@@ -154,7 +154,7 @@ export async function markHandled(fd: FormData) {
 
 // ---------- Settings ----------
 export async function saveSettings(fd: FormData) {
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("settings");
   const keys = ["notice_bar", "home_eyebrow", "home_headline", "home_subhead", "footer_tagline"];
   for (const k of keys) {
     const v = text(fd, k, 400);

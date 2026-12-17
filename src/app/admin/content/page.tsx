@@ -6,7 +6,7 @@ export const metadata = { title: "Stories & guides" };
 export default async function ContentList({ searchParams }: PageProps<"/admin/content">) {
   const sp = await searchParams;
   const kind = sp.kind === "story" || sp.kind === "guide" ? sp.kind : null;
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("content");
   let q = sb.from("posts").select("id,title,kind,status,slug,published_at,updated_at").order("updated_at", { ascending: false });
   if (kind) q = q.eq("kind", kind);
   const { data } = await q;

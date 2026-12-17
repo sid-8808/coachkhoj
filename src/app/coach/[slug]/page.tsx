@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactReveal } from "./ContactReveal";
+import { SaveCoach } from "./SaveCoach";
 import { notFound } from "next/navigation";
 import { EnquiryForm } from "@/components/PublicForms";
 import { LearningBadge } from "@/components/LearningBadge";
 import { tierInfo } from "@/lib/badges";
 import { Avatar, Breadcrumbs, CoachTile, Container, JsonLd, VerifiedBadge } from "@/components/ui";
-import { type Coach, getCoach, getCoachLearning, getPublicContact, getSports, searchCoaches } from "@/lib/data";
+import { type Coach, getCoach, getCoachLearning, getApprovedReviews, getPublicContact, getSports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 import { profileStrength } from "@/lib/profile";
 
@@ -60,6 +61,8 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
     searchCoaches({ sport: c.sport.slug, city: c.city?.slug, limit: 6 }),
   ]);
   const more = nearby.coaches.filter((x) => x.id !== c.id).slice(0, 5);
+  const reviews = await getApprovedReviews(c.id);
+  const avg = reviews.length ? reviews.reduce((t, r) => t + r.rating, 0) / reviews.length : 0;
   const unclaimed = c.imported && !c.claimed;
 
   const fee = formatFee(c.fee_min, c.fee_max, c.fee_unit, c.currency);
@@ -159,6 +162,14 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
                 {c.years_experience != null && <Chip>{c.years_experience} years coaching</Chip>}
                 {fee && <Chip>{fee}</Chip>}
                 {c.languages.length > 0 && <Chip>{c.languages.join(" · ")}</Chip>}
+                {reviews.length > 0 && (
+                  <a href="#reviews" className="rounded-full border border-line bg-white px-3 py-1 hover:border-ink">
+                    <span className="text-gold-deep">★</span> {avg.toFixed(1)} · {reviews.length} review{reviews.length === 1 ? "" : "s"}
+                  </a>
+                )}
+              </div>
+              <div className="mt-4">
+                <SaveCoach coachId={c.id} slug={c.slug} />
               </div>
             </div>
             <CompletenessRing pct={pct} />
@@ -275,6 +286,42 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
               </ul>
             </Section>
           )}
+
+          <section id="reviews" className="mt-10 scroll-mt-28">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="font-display text-2xl font-semibold">Reviews</h2>
+              {!unclaimed && (
+                <Link href={`/me/reviews/new?coach=${c.slug}`} className="text-sm font-semibold underline">
+                  Contacted {c.full_name.split(" ")[0]}? Write a review
+                </Link>
+              )}
+            </div>
+            {reviews.length ? (
+              <>
+                <p className="mt-2 text-sm text-muted">
+                  <span className="text-gold-deep">★</span> {avg.toFixed(1)} out of 5 from {reviews.length} parent{reviews.length === 1 ? "" : "s"} and athlete
+                  {reviews.length === 1 ? "" : "s"} who contacted this coach through CoachKhoj. Every review is checked before it appears.
+                </p>
+                <ul className="mt-4 grid gap-3">
+                  {reviews.map((r) => (
+                    <li key={r.id} className="rounded-2xl border border-line p-4">
+                      <p className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <span className="font-semibold">{r.display_name}</span>
+                        <span className="text-gold-deep" aria-label={`${r.rating} out of 5`}>
+                          {"★".repeat(r.rating)}
+                          <span className="text-line">{"★".repeat(5 - r.rating)}</span>
+                        </span>
+                      </p>
+                      <p className="mt-2 whitespace-pre-line text-sm text-ink/85">{r.body}</p>
+                      <p className="mt-2 text-xs text-muted">{new Date(r.created_at).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-muted">No reviews yet. Only people who contacted this coach through CoachKhoj can review them.</p>
+            )}
+          </section>
 
           <p className="mt-10 text-xs text-muted">
             {unclaimed

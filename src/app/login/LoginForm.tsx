@@ -8,7 +8,7 @@ import { browserClient } from "@/lib/supabase/browser";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 
 function safeNext(v: string | null) {
-  return v && v.startsWith("/") && !v.startsWith("//") ? v : "/dashboard";
+  return v && v.startsWith("/") && !v.startsWith("//") ? v : "/welcome";
 }
 
 type Social = "google" | "apple" | "facebook";
@@ -56,6 +56,11 @@ export function LoginForm() {
   const params = useSearchParams();
   const router = useRouter();
   const next = safeNext(params.get("next"));
+  const [as, setAs] = useState<"coach" | "visitor">(
+    params.get("as") === "visitor" ? "visitor" : params.get("as") === "coach" || next.startsWith("/dashboard") ? "coach" : "visitor",
+  );
+  // Everyone passes through /welcome, which applies the role picked here (first sign-in only) and then forwards on.
+  const target = `/welcome?as=${as}${next !== "/welcome" ? `&next=${encodeURIComponent(next)}` : ""}`;
 
   const [method, setMethod] = useState<"email" | "phone">("email");
   const [enabled, setEnabled] = useState<{ social: Social[]; phone: boolean }>({ social: [], phone: false });
@@ -82,7 +87,7 @@ export function LoginForm() {
     };
   }, []);
 
-  const redirectTo = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+  const redirectTo = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(target)}`;
   const fail = (m: string) => {
     setState("error");
     setMsg(m.includes("rate") ? "Too many attempts. Please wait a minute and try again." : m.includes("not authorized") ? "We can't send to that address yet. Please try again later or use another sign-in option." : m);
@@ -112,7 +117,7 @@ export function LoginForm() {
       method === "email" ? await sb.auth.verifyOtp({ email, token, type: "email" }) : await sb.auth.verifyOtp({ phone: toE164(phone), token, type: "sms" });
     setChecking(false);
     if (error) return setCodeMsg("That code didn't work. Check it, or request a new one.");
-    router.replace(next);
+    router.replace(target);
     router.refresh();
   }
 
@@ -165,6 +170,26 @@ export function LoginForm() {
 
   return (
     <div className="grid gap-4">
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium">I am</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["coach", "A coach", "List myself for free"],
+              ["visitor", "A parent or athlete", "Save coaches, track enquiries"],
+            ] as const
+          ).map(([v, t, d]) => (
+            <label
+              key={v}
+              className="cursor-pointer rounded-xl border-2 border-line p-3 text-sm has-[:checked]:border-ink has-[:checked]:bg-gold-soft/40"
+            >
+              <input type="radio" name="as" value={v} checked={as === v} onChange={() => setAs(v)} className="sr-only" />
+              <span className="block font-semibold">{t}</span>
+              <span className="block text-xs text-muted">{d}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {socials.length > 0 && (
         <>
           <div className="grid gap-2">

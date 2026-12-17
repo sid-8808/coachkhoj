@@ -6,7 +6,7 @@ export const metadata = { title: "Site settings" };
 
 export default async function Settings({ searchParams }: PageProps<"/admin/settings">) {
   const sp = await searchParams;
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("settings");
   const { data } = await sb.from("site_settings").select("key,label,value,help").order("key");
   return (
     <div className="max-w-3xl">

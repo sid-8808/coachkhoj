@@ -6,7 +6,7 @@ const TOPIC: Record<string, string> = { general: "Coaching skills", safety: "Saf
 
 export default async function Courses({ searchParams }: PageProps<"/admin/courses">) {
   const sp = await searchParams;
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("courses");
   const { data } = await sb.from("learning_resources").select("id,title,provider,topic,active,last_checked,url").order("sort_order");
   return (
     <div>

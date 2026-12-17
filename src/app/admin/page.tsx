@@ -1,10 +1,14 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin";
+import { redirect } from "next/navigation";
+import { ADMIN_MODULES, getAccess } from "@/lib/access";
 
 export const metadata = { title: "Overview" };
 
 export default async function AdminHome() {
-  const { sb } = await requireAdmin();
+  const a = await getAccess();
+  if (!a) redirect("/login?next=/admin");
+  if (!ADMIN_MODULES.some((m) => a.modules.has(m.module))) redirect("/");
+  const { sb } = a;
   const c = (t: string, f?: (q: any) => any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
     let q = sb.from(t).select("*", { count: "exact", head: true });
     if (f) q = f(q);
@@ -20,12 +24,15 @@ export default async function AdminHome() {
     c("posts", (q) => q.eq("status", "draft")),
     c("featured_coaches", (q) => q.gte("feature_date", new Date().toISOString().slice(0, 10)).eq("approved", true)),
   ]);
+  const { data: queue } = a.modules.has("reviews") ? await sb.rpc("reviews_queue") : { data: [] };
+  const pendingReviews = ((queue as { status: string }[] | null) ?? []).filter((r) => r.status === "pending").length;
   const todo = [
-    { n: proofs, label: "certificates waiting for review", href: "/admin/proofs" },
-    { n: removals, label: "removal or correction requests", href: "/admin/inbox?tab=removals" },
-    { n: msgs, label: "unread contact messages", href: "/admin/inbox" },
-    { n: noms, label: "new Coach of the Day nominations", href: "/admin/inbox?tab=nominations" },
-  ];
+    { n: proofs, label: "certificates waiting for review", href: "/admin/proofs", m: "proofs" },
+    { n: pendingReviews, label: "coach reviews waiting for approval", href: "/admin/reviews", m: "reviews" },
+    { n: removals, label: "removal or correction requests", href: "/admin/inbox?tab=removals", m: "inbox" },
+    { n: msgs, label: "unread contact messages", href: "/admin/inbox", m: "inbox" },
+    { n: noms, label: "new Coach of the Day nominations", href: "/admin/inbox?tab=nominations", m: "inbox" },
+  ].filter((t) => a.modules.has(t.m as never));
   return (
     <div>
       <h1 className="font-display text-4xl font-semibold">Overview</h1>

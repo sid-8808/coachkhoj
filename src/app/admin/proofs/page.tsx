@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { userClient } from "@/lib/supabase/clients";
+import { requireModule } from "@/lib/access";
 import { reviewCompletion } from "./actions";
 
 export const metadata = { title: "Review course proofs" };
@@ -18,7 +18,7 @@ type Row = {
 export default async function ReviewProofs({ searchParams }: PageProps<"/admin/proofs">) {
   const sp = await searchParams;
   const show = sp.show === "recent" ? "recent" : "pending";
-  const sb = (await userClient())!;
+  const { sb } = await requireModule("proofs", "/admin/proofs");
   let q = sb
     .from("course_completions")
     .select("id,status,completed_on,created_at,proof_path,review_note,coach:coaches(full_name,slug,status),resource:learning_resources(title,provider,topic)")

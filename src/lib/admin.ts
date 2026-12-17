@@ -1,16 +1,10 @@
 import "server-only";
-import { redirect } from "next/navigation";
-import { userClient } from "@/lib/supabase/clients";
+import { type Module, requireModule } from "@/lib/access";
 
-/** For admin server actions: returns a signed-in admin's client or stops. RLS enforces the same rule in the database. */
-export async function requireAdmin() {
-  const sb = await userClient();
-  if (!sb) redirect("/login?next=/admin");
-  const { data } = await sb.auth.getUser();
-  if (!data.user) redirect("/login?next=/admin");
-  const { data: ok } = await sb.rpc("is_admin");
-  if (!ok) redirect("/");
-  return { sb, user: data.user };
+/** For admin pages and actions: returns the client of someone allowed to use this module, or stops. RLS enforces the same rule. */
+export async function requireAdmin(module: Module) {
+  const a = await requireModule(module, "/admin");
+  return { sb: a.sb, user: a.user };
 }
 
 export const text = (fd: FormData, k: string, max = 500) => {

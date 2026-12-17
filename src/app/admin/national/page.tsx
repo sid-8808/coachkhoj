@@ -5,7 +5,7 @@ export const metadata = { title: "National coaches" };
 
 export default async function National({ searchParams }: PageProps<"/admin/national">) {
   const sp = await searchParams;
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("national");
   const { data } = await sb.from("national_coaches").select("id,full_name,team,role,as_of,active,photo_url,sport:sports(name)").order("sort_order");
   type Row = { id: string; full_name: string; team: string; role: string; as_of: string; active: boolean; photo_url: string | null; sport: { name: string } | null };
   return (

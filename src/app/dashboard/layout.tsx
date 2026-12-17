@@ -4,6 +4,7 @@ import { Container } from "@/components/ui";
 import { userClient } from "@/lib/supabase/clients";
 import { NOTICE_VERSION } from "@/lib/consent";
 import { NoticeUpdate } from "./NoticeUpdate";
+import { getAccess, homeFor } from "@/lib/access";
 import { DashboardNav } from "./DashboardNav";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,8 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   }
   const { data } = await sb.auth.getUser();
   if (!data.user) redirect("/login?next=/dashboard");
+  const access = await getAccess();
+  if (!access?.modules.has("coach_dashboard")) redirect(access?.role ? homeFor(access.role, access.modules) : "/welcome?as=coach&next=/dashboard");
   const { data: seen } = await sb.from("my_consents").select("notice_version").eq("purpose", "terms_privacy").maybeSingle();
   const needsNotice = seen?.notice_version !== NOTICE_VERSION;
   const { data: own } = await sb.from("coaches").select("id").eq("user_id", data.user.id).maybeSingle();

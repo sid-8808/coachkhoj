@@ -10,7 +10,7 @@ export const metadata = { title: "Edit national coach" };
 export default async function EditNational({ params, searchParams }: PageProps<"/admin/national/[id]">) {
   const { id } = await params;
   const sp = await searchParams;
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("national");
   const [{ data: sports }, res] = await Promise.all([
     sb.from("sports").select("id,name").order("name"),
     id === "new" ? Promise.resolve({ data: null }) : sb.from("national_coaches").select("*").eq("id", id).maybeSingle(),

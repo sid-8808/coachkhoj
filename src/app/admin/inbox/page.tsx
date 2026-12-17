@@ -29,7 +29,7 @@ export default async function Inbox({ searchParams }: PageProps<"/admin/inbox">)
   const sp = await searchParams;
   const tab = sp.tab === "nominations" || sp.tab === "removals" ? sp.tab : "messages";
   const showDone = sp.done === "1";
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("inbox");
 
 
   let items: { id: string; title: string; meta: string; body: string; reply?: string; done: boolean }[] = [];

@@ -10,7 +10,7 @@ export const metadata = { title: "Edit story or guide" };
 export default async function EditPost({ params, searchParams }: PageProps<"/admin/content/[id]">) {
   const { id } = await params;
   const sp = await searchParams;
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("content");
   const [{ data: sports }, post] = await Promise.all([
     sb.from("sports").select("id,name").order("name"),
     id === "new" ? Promise.resolve({ data: null }) : sb.from("posts").select("*").eq("id", id).maybeSingle(),

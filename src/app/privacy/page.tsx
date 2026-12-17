@@ -12,6 +12,8 @@ export const metadata: Metadata = {
 
 const DATA: [string, string, string, string][] = [
   ["Coach sign-in", "Email address, or mobile number if you sign in by SMS", "To sign you in and send enquiry alerts", "Until you delete your account"],
+  ["Parent / athlete account", "Coaches you save, and a link from enquiries you send while signed in to your account", "To show your saved coaches and enquiries, and to let only real enquirers review coaches", "Until you delete your account; enquiries as above"],
+  ["Reviews you write", "Star rating, review text and the display name you choose (shown publicly once approved)", "To help other families choose a coach", "Until you or we delete the review, or you delete your account"],
   ["Sign-in with Google, Apple or Facebook", "Your name and email address from that account (nothing else, and we never post for you)", "To sign you in", "Until you delete your account"],
   [
     "Coach profile",

@@ -24,7 +24,7 @@ export default async function Coaches({ searchParams }: PageProps<"/admin/coache
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
   const status = typeof sp.status === "string" ? sp.status : "";
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("coaches");
   let query = sb
     .from("coaches")
     .select("id,slug,full_name,status,verified,source,user_id,learning_badge,updated_at,sport:sports(name),city:cities(name)", { count: "exact" })

@@ -9,7 +9,7 @@ export const metadata = { title: "Edit course" };
 export default async function EditCourse({ params, searchParams }: PageProps<"/admin/courses/[id]">) {
   const { id } = await params;
   const sp = await searchParams;
-  const { sb } = await requireAdmin();
+  const { sb } = await requireAdmin("courses");
   const [{ data: sports }, res] = await Promise.all([
     sb.from("sports").select("id,name").order("name"),
     id === "new" ? Promise.resolve({ data: null }) : sb.from("learning_resources").select("*").eq("id", id).maybeSingle(),

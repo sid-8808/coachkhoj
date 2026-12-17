@@ -3,7 +3,7 @@
 import { sendEmail } from "@/lib/email";
 
 import { after } from "next/server";
-import { publicClient, serviceClient } from "@/lib/supabase/clients";
+import { publicClient, serviceClient, userClient } from "@/lib/supabase/clients";
 import { NOTICE_VERSION } from "@/lib/consent";
 import { SITE, absoluteUrl } from "@/lib/site";
 
@@ -21,7 +21,10 @@ function isBot(fd: FormData) {
 
 export async function sendEnquiry(_prev: FormState, fd: FormData): Promise<FormState> {
   if (isBot(fd)) return { ok: true, message: "Thanks! Your enquiry has been sent." };
-  const db = publicClient();
+  // Signed-in parents send as themselves, so the enquiry shows in their account and lets them review the coach later.
+  const signed = await userClient();
+  const { data: who } = signed ? await signed.auth.getUser() : { data: { user: null } };
+  const db = who.user ? signed : publicClient();
   if (!db) return { ok: false, message: "Enquiries are not available right now." };
 
   const coachId = str(fd, "coach_id", 64);
@@ -84,7 +87,9 @@ export async function sendEnquiry(_prev: FormState, fd: FormData): Promise<FormS
 
   return {
     ok: true,
-    message: "Your enquiry has been sent. The coach will reply to you by email or phone.",
+    message: who.user
+      ? "Your enquiry has been sent. The coach will reply by email or phone. You can see it under My account → My enquiries."
+      : "Your enquiry has been sent. The coach will reply to you by email or phone.",
     contact: contact && (contact.email || contact.phone) ? contact : undefined,
   };
 }
