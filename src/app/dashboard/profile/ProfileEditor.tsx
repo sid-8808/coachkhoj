@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState } from "react";
-import { saveProfile } from "./actions";
+import { useActionState, useRef, useState } from "react";
+import { PROFILE_CHECKS, profileStrength } from "@/lib/profile";
+import { saveProfile } from "../actions";
 import { inputCls } from "@/components/Forms";
 import { VISIBILITY_LABELS, type Visibility } from "@/lib/consent";
 import { browserClient } from "@/lib/supabase/browser";
@@ -66,6 +67,38 @@ export function ProfileEditor({
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState("");
   const published = coach?.status === "published";
+  const formRef = useRef<HTMLFormElement>(null);
+
+  type Preview = { name: string; headline: string; sportId: string; cityId: string; years: string; feeMin: string; feeMax: string; feeUnit: string; fields: Parameters<typeof profileStrength>[0] };
+  const readForm = (form: HTMLFormElement | null, photoUrl: string): Preview => {
+    const fd = form ? new FormData(form) : null;
+    const g = (k: string) => (fd ? String(fd.get(k) ?? "") : "");
+    const lines = (k: string) => g(k).split("\n").filter((l) => l.trim());
+    const list = (k: string) => (fd ? fd.getAll(k).map(String) : []);
+    if (!fd) {
+      return {
+        name: coach?.full_name ?? "", headline: coach?.headline ?? "", sportId: String(coach?.sport_id ?? ""), cityId: String(coach?.city_id ?? ""),
+        years: String(coach?.years_experience ?? ""), feeMin: String(coach?.fee_min ?? ""), feeMax: String(coach?.fee_max ?? ""), feeUnit: coach?.fee_unit ?? "month",
+        fields: {
+          photo_url: photoUrl || null, headline: coach?.headline ?? null, bio: coach?.bio ?? null, city_id: coach?.city_id ?? null,
+          years_experience: coach?.years_experience ?? null, certifications: coach?.certifications ?? [], achievements: coach?.achievements ?? [],
+          fee_min: coach?.fee_min ?? null, fee_max: coach?.fee_max ?? null, languages: coach?.languages ?? [], training_modes: coach?.training_modes ?? [],
+        },
+      };
+    }
+    return {
+      name: g("full_name"), headline: g("headline"), sportId: g("sport_id"), cityId: g("city_id"), years: g("years_experience"),
+      feeMin: g("fee_min"), feeMax: g("fee_max"), feeUnit: g("fee_unit"),
+      fields: {
+        photo_url: photoUrl || null, headline: g("headline") || null, bio: g("bio") || null, city_id: g("city_id") ? Number(g("city_id")) : null,
+        years_experience: g("years_experience") ? Number(g("years_experience")) : null, certifications: lines("certifications"), achievements: lines("achievements"),
+        fee_min: g("fee_min") ? Number(g("fee_min")) : null, fee_max: g("fee_max") ? Number(g("fee_max")) : null,
+        languages: g("languages").split(",").filter((x) => x.trim()), training_modes: list("training_modes"),
+      },
+    };
+  };
+  const [preview, setPreview] = useState<Preview>(() => readForm(null, coach?.photo_url ?? ""));
+  const refresh = () => setPreview(readForm(formRef.current, photo));
 
   async function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -80,16 +113,30 @@ export function ProfileEditor({
     const { error } = await sb.storage.from("coach-photos").upload(path, file, { upsert: true, cacheControl: "31536000" });
     setUploading(false);
     if (error) return setUploadErr("Upload failed. Please try another image.");
-    setPhoto(sb.storage.from("coach-photos").getPublicUrl(path).data.publicUrl);
+    const url = sb.storage.from("coach-photos").getPublicUrl(path).data.publicUrl;
+    setPhoto(url);
+    setPreview(readForm(formRef.current, url));
   }
 
   const achievementsText = (coach?.achievements ?? []).map((a) => [a.year ?? "", a.title, a.source_url ?? ""].join(" | ")).join("\n");
   const certText = (coach?.certifications ?? []).map((c) => [c.title, c.issuer ?? "", c.year ?? ""].join(" | ")).join("\n");
 
   return (
-    <form action={action} className="grid gap-10 lg:grid-cols-[1fr_320px]">
+    <form ref={formRef} action={action} onInput={refresh} onChange={refresh} className="grid gap-10 lg:grid-cols-[1fr_340px]">
       <div className="grid gap-8">
-        <Group title="Basics">
+        <nav aria-label="Profile sections" className="sticky top-16 z-10 -mx-1 flex gap-1 overflow-x-auto bg-white/90 py-2 text-sm backdrop-blur">
+          {[
+            ["#basics", "Basics"],
+            ["#where", "Where & how"],
+            ["#record", "Record"],
+            ["#contact", "Links & contact"],
+          ].map(([h, l]) => (
+            <a key={h} href={h} className="shrink-0 rounded-full border border-line px-3 py-1.5 font-medium hover:border-ink">
+              {l}
+            </a>
+          ))}
+        </nav>
+        <Group id="basics" title="Basics">
           <div className="flex items-center gap-5">
             <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-2xl bg-surface text-xs text-muted">
               {photo ? <Image src={photo} alt="Your photo" width={96} height={96} className="h-24 w-24 object-cover" /> : "No photo"}
@@ -124,7 +171,7 @@ export function ProfileEditor({
           </F>
         </Group>
 
-        <Group title="Where and how you coach">
+        <Group id="where" title="Where and how you coach">
           <Row>
             <F label="City">
               <select name="city_id" defaultValue={coach?.city_id ?? ""} className={inputCls}>
@@ -168,7 +215,7 @@ export function ProfileEditor({
           </div>
         </Group>
 
-        <Group title="Record">
+        <Group id="record" title="Record">
           <F label="Achievements" hint="One per line: year | achievement | public link (optional)">
             <textarea
               name="achievements"
@@ -189,7 +236,7 @@ export function ProfileEditor({
           </F>
         </Group>
 
-        <Group title="Links and contact">
+        <Group id="contact" title="Links and contact">
           <Row>
             <F label="Website">
               <input name="website_url" defaultValue={coach?.website_url ?? ""} className={inputCls} />
@@ -249,7 +296,57 @@ export function ProfileEditor({
         </Group>
       </div>
 
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+      <aside className="grid gap-4 lg:sticky lg:top-24 lg:self-start">
+        <div className="rounded-3xl border border-line p-5">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Live preview: how parents see you in search</p>
+          <div className="mx-auto mt-4 max-w-[220px] overflow-hidden rounded-2xl border border-line bg-white">
+            <div className="relative grid aspect-square place-items-center bg-surface">
+              {photo ? (
+                <Image src={photo} alt="" fill sizes="220px" className="object-cover" />
+              ) : (
+                <span className="font-display text-4xl font-semibold text-muted/60">
+                  {(preview.name || "?")
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0]!.toUpperCase())
+                    .join("")}
+                </span>
+              )}
+            </div>
+            <div className="p-3">
+              <p className="truncate font-semibold text-ink">{preview.name || "Your name"}</p>
+              <p className="truncate text-xs text-muted">
+                {sports.find((x) => String(x.id) === preview.sportId)?.name ?? "Sport"} ·{" "}
+                {cities.find((x) => String(x.id) === preview.cityId)?.name ?? "City"}
+              </p>
+              {preview.years && <p className="mt-2 inline-block rounded-full bg-surface px-2 py-0.5 text-[11px]">{preview.years} yrs exp.</p>}
+            </div>
+          </div>
+          {preview.headline && <p className="mt-3 text-center text-sm text-ink/80">&ldquo;{preview.headline}&rdquo;</p>}
+          {(preview.feeMin || preview.feeMax) && (
+            <p className="mt-1 text-center text-xs text-muted">
+              Fees ₹{preview.feeMin || "?"}
+              {preview.feeMax ? `–${preview.feeMax}` : "+"} per {preview.feeUnit}
+            </p>
+          )}
+          {(() => {
+            const pct = profileStrength(preview.fields);
+            const missing = PROFILE_CHECKS.filter((c) => !c.done(preview.fields));
+            return (
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="flex justify-between text-sm">
+                  <span className="font-semibold">Profile strength</span>
+                  <span>{pct}%</span>
+                </p>
+                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface">
+                  <span className="block h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
+                </span>
+                {missing.length > 0 && <p className="mt-2 text-xs text-muted">Next: {missing[0].label.toLowerCase()}.</p>}
+              </div>
+            );
+          })()}
+        </div>
         <div className="grid gap-4 rounded-3xl border border-line bg-surface p-6">
           <p className="text-sm">
             Status: <strong>{published ? "Published" : coach ? "Draft" : "Not created"}</strong>
@@ -302,9 +399,9 @@ export function ProfileEditor({
   );
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="grid gap-4 rounded-3xl border border-line p-6">
+    <fieldset id={id} className="grid scroll-mt-32 gap-4 rounded-3xl border border-line p-6">
       <legend className="px-2 font-display text-xl font-semibold">{title}</legend>
       {children}
     </fieldset>

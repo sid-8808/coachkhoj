@@ -126,6 +126,7 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
 
   revalidatePath(`/coach/${res.data.slug}`);
   revalidatePath("/");
+  revalidatePath("/dashboard", "layout");
   const msg =
     intent === "publish"
       ? "Published! Your profile is now live."
@@ -143,7 +144,7 @@ export async function setEnquiryStatus(fd: FormData) {
   const status = str(fd, "status", 10);
   if (!["new", "replied", "closed"].includes(status)) return;
   await sb.from("enquiries").update({ status }).eq("id", id);
-  revalidatePath("/dashboard/enquiries");
+  revalidatePath("/dashboard", "layout");
 }
 
 export async function deleteAccount(fd: FormData) {
@@ -155,7 +156,7 @@ export async function deleteAccount(fd: FormData) {
   const { data: proofs } = await sb.storage.from("course-proofs").list(user.id, { limit: 1000 });
   if (proofs?.length) await sb.storage.from("course-proofs").remove(proofs.map((f) => `${user.id}/${f.name}`));
   const { error } = await sb.rpc("delete_my_account");
-  if (error) redirect("/dashboard?delete_error=1");
+  if (error) redirect("/dashboard/settings?delete_error=1");
   await sb.auth.signOut();
   if (data?.slug) revalidatePath(`/coach/${data.slug}`);
   revalidatePath("/");

@@ -8,6 +8,7 @@ import { tierInfo } from "@/lib/badges";
 import { Avatar, Breadcrumbs, CoachTile, Container, JsonLd, VerifiedBadge } from "@/components/ui";
 import { type Coach, getCoach, getCoachLearning, getPublicContact, getSports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
+import { profileStrength } from "@/lib/profile";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -23,21 +24,7 @@ function describe(c: Coach) {
 }
 
 /** Share of the profile that is filled in: shown honestly as "profile completeness". */
-function completeness(c: Coach) {
-  const checks = [
-    c.photo_url,
-    c.headline,
-    c.bio && c.bio.length > 80,
-    c.city_id,
-    c.years_experience != null,
-    c.certifications.length,
-    c.achievements.length,
-    c.fee_min != null || c.fee_max != null,
-    c.languages.length,
-    c.training_modes.length,
-  ];
-  return Math.round((checks.filter(Boolean).length / checks.length) * 100);
-}
+const completeness = (c: Coach) => profileStrength(c);
 
 export async function generateMetadata({ params }: PageProps<"/coach/[slug]">): Promise<Metadata> {
   const { slug } = await params;

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Container } from "@/components/ui";
 import { userClient } from "@/lib/supabase/clients";
 import { NOTICE_VERSION } from "@/lib/consent";
 import { NoticeUpdate } from "./NoticeUpdate";
+import { DashboardNav } from "./DashboardNav";
 
 export const dynamic = "force-dynamic";
 
@@ -23,21 +23,16 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   if (!data.user) redirect("/login?next=/dashboard");
   const { data: seen } = await sb.from("my_consents").select("notice_version").eq("purpose", "terms_privacy").maybeSingle();
   const needsNotice = seen?.notice_version !== NOTICE_VERSION;
+  const { data: own } = await sb.from("coaches").select("id").eq("user_id", data.user.id).maybeSingle();
+  const { count } = own
+    ? await sb.from("enquiries").select("id", { count: "exact", head: true }).eq("coach_id", own.id).eq("status", "new")
+    : { count: 0 };
+  const newEnquiries = count ?? 0;
 
   return (
     <Container className="py-10">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
-        <nav aria-label="Dashboard" className="flex gap-2 text-sm font-semibold">
-          <Link href="/dashboard" className="rounded-xl px-3 py-2 hover:bg-surface">
-            My profile
-          </Link>
-          <Link href="/dashboard/enquiries" className="rounded-xl px-3 py-2 hover:bg-surface">
-            Enquiries
-          </Link>
-          <Link href="/dashboard/learning" className="rounded-xl px-3 py-2 hover:bg-surface">
-            My learning
-          </Link>
-        </nav>
+        <DashboardNav newEnquiries={newEnquiries} />
         <div className="flex items-center gap-3 text-sm text-muted">
           <span className="hidden sm:inline">{data.user.email}</span>
           <form action="/auth/signout" method="post">

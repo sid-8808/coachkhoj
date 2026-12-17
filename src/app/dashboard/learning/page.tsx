@@ -23,7 +23,7 @@ export default async function MyLearning() {
         <h1 className="font-display text-3xl font-semibold">My learning</h1>
         <p className="mt-3 text-muted">Create your coach profile first. Learning badges appear on your public profile.</p>
         <div className="mt-5">
-          <ButtonLink href="/dashboard">Create my profile</ButtonLink>
+          <ButtonLink href="/dashboard/profile">Create my profile</ButtonLink>
         </div>
       </div>
     );

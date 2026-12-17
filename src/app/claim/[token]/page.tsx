@@ -36,7 +36,7 @@ export default async function ClaimPage({ params }: PageProps<"/claim/[token]">)
               It is still private. Check the details, add a photo, and press Publish when you&apos;re happy.
             </p>
             <div className="mt-6">
-              <ButtonLink href="/dashboard">Review my profile</ButtonLink>
+              <ButtonLink href="/dashboard/profile">Review my profile</ButtonLink>
             </div>
           </>
         )}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { inputCls } from "@/components/Forms";
 import { browserClient } from "@/lib/supabase/browser";
@@ -12,6 +12,10 @@ function safeNext(v: string | null) {
 
 export function LoginForm() {
   const params = useSearchParams();
+  const router = useRouter();
+  const [code, setCode] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [codeMsg, setCodeMsg] = useState("");
   const next = safeNext(params.get("next"));
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">(params.get("error") ? "error" : "idle");
@@ -37,6 +41,22 @@ export function LoginForm() {
     }
   }
 
+  async function onCode(e: React.FormEvent) {
+    e.preventDefault();
+    const sb = browserClient();
+    if (!sb) return;
+    setChecking(true);
+    setCodeMsg("");
+    const { error } = await sb.auth.verifyOtp({ email, token: code.trim(), type: "email" });
+    setChecking(false);
+    if (error) {
+      setCodeMsg("That code didn't work. Check it, or request a new one.");
+      return;
+    }
+    router.replace(next);
+    router.refresh();
+  }
+
   async function onGoogle() {
     const sb = browserClient();
     if (!sb) return;
@@ -45,9 +65,38 @@ export function LoginForm() {
 
   if (state === "sent") {
     return (
-      <div role="status" className="rounded-2xl border border-gold bg-gold-soft p-5 text-sm">
-        <p className="font-semibold">Check your inbox</p>
-        <p className="mt-1">We sent a sign-in link to {email}. Open it on this device to continue.</p>
+      <div className="grid gap-4">
+        <div role="status" className="rounded-2xl border border-gold bg-gold-soft p-5 text-sm">
+          <p className="font-semibold">Check your inbox</p>
+          <p className="mt-1">
+            We sent an email to <strong>{email}</strong>. Tap the link on this device, or type the code from the email below.
+          </p>
+        </div>
+        <form onSubmit={onCode} className="grid gap-3">
+          <label className="grid gap-1.5 text-sm font-medium">
+            Sign-in code
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6,10}"
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              className={`${inputCls} tracking-[0.3em]`}
+            />
+          </label>
+          {codeMsg && (
+            <p role="alert" className="text-sm text-brand-red">
+              {codeMsg}
+            </p>
+          )}
+          <button type="submit" disabled={checking} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold hover:bg-gold-deep disabled:opacity-60">
+            {checking ? "Checking…" : "Sign in with code"}
+          </button>
+          <button type="button" onClick={() => setState("idle")} className="text-sm text-muted underline">
+            Use a different email
+          </button>
+        </form>
       </div>
     );
   }
