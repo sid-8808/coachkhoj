@@ -11,7 +11,14 @@ export async function proxy(request: NextRequest) {
   if (path !== "/robots.txt" && isBlockedAgent(request.headers.get("user-agent"))) {
     return new NextResponse("Automated access to CoachKhoj is not allowed.", { status: 403, headers: { "X-Robots-Tag": "noindex" } });
   }
-  if (!AUTH_PATHS.test(path)) return NextResponse.next();
+  // Until www.coachkhoj.com points here, keep preview/beta hosts out of search so they never compete with the real domain.
+  const host = (request.headers.get("host") ?? "").toLowerCase();
+  const isLiveHost = host === "www.coachkhoj.com" || host === "coachkhoj.com";
+  const tag = <T extends NextResponse>(r: T) => {
+    if (!isLiveHost) r.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return r;
+  };
+  if (!AUTH_PATHS.test(path)) return tag(NextResponse.next());
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {
@@ -30,9 +37,9 @@ export async function proxy(request: NextRequest) {
     const login = request.nextUrl.clone();
     login.pathname = "/login";
     login.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
-    return NextResponse.redirect(login);
+    return tag(NextResponse.redirect(login));
   }
-  return response;
+  return tag(response);
 }
 
 export const config = {

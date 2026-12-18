@@ -9,7 +9,7 @@ import { tierInfo } from "@/lib/badges";
 import { Avatar, Breadcrumbs, CoachTile, Container, JsonLd, VerifiedBadge } from "@/components/ui";
 import { type Coach, getCoach, getCoachLearning, getApprovedReviews, getPublicContact, getSports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
-import { profileStrength } from "@/lib/profile";
+import { isIndexableProfile, profileStrength } from "@/lib/profile";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -24,6 +24,18 @@ function describe(c: Coach) {
   return `${c.full_name} is a ${c.sport?.name.toLowerCase() ?? "sports"} coach${where}${exp}. ${c.headline ?? ""}`.trim();
 }
 
+/** One factual sentence answer engines can quote. Built only from what is on the profile. */
+function summary(c: Coach) {
+  const first = describe(c).trim();
+  const parts = [/[.!?]$/.test(first) ? first : `${first}.`];
+  const ach = c.achievements.slice(0, 2).map((a) => a.title).filter(Boolean);
+  if (ach.length) parts.push(`Listed achievements include ${ach.join("; ")}.`);
+  if (c.certifications.length) parts.push(`${c.certifications.length} certification${c.certifications.length > 1 ? "s" : ""} listed.`);
+  if (c.languages.length) parts.push(`Coaches in ${c.languages.join(", ")}.`);
+  parts.push(c.claimed ? "Profile managed by the coach on CoachKhoj." : "Profile listed by the coach on the original CoachKhoj and not yet claimed on the new site.");
+  return parts.join(" ").replace(/\.\./g, ".");
+}
+
 /** Share of the profile that is filled in: shown honestly as "profile completeness". */
 const completeness = (c: Coach) => profileStrength(c);
 
@@ -36,6 +48,8 @@ export async function generateMetadata({ params }: PageProps<"/coach/[slug]">): 
     title,
     description: describe(c).slice(0, 160),
     alternates: { canonical: `/coach/${c.slug}` },
+    // Thin imported profiles stay visitable but out of search until the coach adds more.
+    robots: isIndexableProfile(c) ? undefined : { index: false, follow: true },
     openGraph: { type: "profile", title, description: describe(c).slice(0, 200), url: absoluteUrl(`/coach/${c.slug}`) },
   };
 }
@@ -174,6 +188,11 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
             </div>
             <CompletenessRing pct={pct} />
           </div>
+
+          <p className="mt-8 rounded-2xl bg-surface p-4 text-sm text-ink/85">
+            <span className="font-semibold">At a glance: </span>
+            {summary(c)}
+          </p>
 
           {c.bio && (
             <Section title="About">

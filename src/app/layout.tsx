@@ -14,7 +14,6 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.name,
   keywords: ["sports coach", "coach near me", "cricket coach", "badminton coach", "football coach", "sports academy", "India"],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SITE.name,
@@ -24,7 +23,6 @@ export const metadata: Metadata = {
     locale: "en_IN",
   },
   twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
   formatDetection: { telephone: false },
 };
 
@@ -46,7 +44,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               name: SITE.name,
               url: SITE_URL,
               logo: absoluteUrl("/logo.png"),
-              parentOrganization: { "@type": "Organization", name: SITE.owner },
+              description:
+                "Free, non-profit directory of sports coaches in India. A listing portal, not a coaching academy: athletes and parents find coaches by sport and city and contact them directly.",
+              foundingDate: "2016",
+              areaServed: { "@type": "Country", name: "India" },
+              knowsAbout: ["Sports coaching", "Coach education", "Youth sport safeguarding"],
+              email: SITE.email,
+              contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: SITE.email, url: absoluteUrl("/contact"), availableLanguage: ["English", "Hindi"] },
+              publishingPrinciples: absoluteUrl("/content-policy"),
+              parentOrganization: { "@type": "NGO", name: SITE.owner, description: "Section 8 non-profit company, India" },
             },
             {
               "@context": "https://schema.org",

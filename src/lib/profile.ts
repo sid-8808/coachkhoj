@@ -30,3 +30,8 @@ export function profileStrength(c: ProfileFields) {
   const done = PROFILE_CHECKS.filter((x) => x.done(c)).length;
   return Math.round((done / PROFILE_CHECKS.length) * 100);
 }
+
+/** Profiles worth sending to search engines. Same rule as published_coach_slugs() in the database. */
+export function isIndexableProfile(c: { claimed?: boolean; photo_url: string | null; bio: string | null; achievements: unknown[] }) {
+  return Boolean(c.claimed) || (Boolean(c.photo_url) && ((c.bio?.length ?? 0) >= 150 || c.achievements.length >= 3));
+}

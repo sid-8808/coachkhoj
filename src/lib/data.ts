@@ -236,11 +236,11 @@ export async function getNationalCoaches(): Promise<NationalCoach[]> {
   return (data as unknown as NationalCoach[]) ?? [];
 }
 
-export const getAllPublishedCoachSlugs = async (): Promise<{ slug: string; updated_at: string }[]> => {
+export const getAllPublishedCoachSlugs = async (): Promise<{ slug: string; updated_at: string; indexable?: boolean }[]> => {
   const db = publicClient();
   if (!db) return [];
   const { data } = await db.rpc("published_coach_slugs");
-  return (data as { slug: string; updated_at: string }[]) ?? [];
+  return (data as { slug: string; updated_at: string; indexable?: boolean }[]) ?? [];
 };
 
 export async function getPublicContact(coachId: string): Promise<{ email: string | null; phone: string | null } | null> {

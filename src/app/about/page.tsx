@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StaticPage } from "@/components/StaticPage";
+import { getLearningResources, getSportCityCounts, searchCoaches } from "@/lib/data";
 import { SITE } from "@/lib/site";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "About CoachKhoj",
@@ -9,13 +12,23 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
-export default function About() {
+export default async function About() {
+  const [all, counts, courses] = await Promise.all([searchCoaches({ limit: 1 }), getSportCityCounts(), getLearningResources()]);
+  const sports = new Set(counts.map((c) => c.sport_slug)).size;
+  const cities = new Set(counts.map((c) => c.city_slug)).size;
+  const asOf = new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" });
   return (
     <StaticPage title="About CoachKhoj" intro="We all love sports. We want every athlete to find the right coach, and every good coach to be found.">
       <p>
         <strong>Khoj</strong> means “search”. CoachKhoj started in 2016 to help players in India find sports coaches near them.
-        Today it is a free, non-profit directory run by {SITE.owner}.
+        Today it is a free, non-profit directory run by {SITE.owner}, a Section 8 non-profit company.
       </p>
+      <h2>CoachKhoj in numbers ({asOf})</h2>
+      <ul>
+        <li>{all.total} coaches listed across {sports} sports and {cities} cities</li>
+        <li>{courses.length} free online courses for coaches, each with a free certificate</li>
+        <li>₹0 charged to coaches or families, and no commission, ever</li>
+      </ul>
       <h2 id="how-it-works">A listing portal, not a coaching academy</h2>
       <p>
         {SITE.name} does not run coaching programmes, academies, camps or classes, and does not employ coaches. Every coach listed

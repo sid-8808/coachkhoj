@@ -11,6 +11,8 @@ import { seoSlug } from "@/lib/site";
 
 export const revalidate = 900;
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function Home() {
   const [settings, sports, cities, featured, posts, stories, counts, courses, all] = await Promise.all([
     getSettings(),
