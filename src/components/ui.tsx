@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import Image from "next/image";
 import Link from "next/link";
 import { LearningBadge } from "@/components/LearningBadge";
@@ -45,7 +46,7 @@ export function VerifiedBadge({ small = false }: { small?: boolean }) {
         <circle cx="12" cy="12" r="11" fill="#F5B800" />
         <path d="M7 12.5l3.2 3L17 9" stroke="#1A1A1A" strokeWidth="2.4" fill="none" strokeLinecap="round" />
       </svg>
-      Verified
+      <T>Verified</T>
     </span>
   );
 }
@@ -94,14 +95,14 @@ export function CoachCard({ coach }: { coach: CoachCardType }) {
           {coach.verified && <VerifiedBadge small />}
         </div>
         <p className="mt-0.5 text-sm text-muted">
-          {coach.sport_name}
+          <T>{coach.sport_name}</T>
           {coach.city_name ? ` · ${coach.area ? `${coach.area}, ` : ""}${coach.city_name}` : ""}
         </p>
         {coach.headline && <p className="mt-1 line-clamp-2 text-sm text-ink/80">{coach.headline}</p>}
         <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
           {coach.learning_badge && <LearningBadge tier={coach.learning_badge} />}
           {coach.years_experience != null && (
-            <span className="rounded-full bg-surface px-2 py-0.5">{coach.years_experience} yrs exp.</span>
+            <span className="rounded-full bg-surface px-2 py-0.5"><T vars={{ n: coach.years_experience }}>{"{n} yrs exp."}</T></span>
           )}
           {fee && <span className="rounded-full bg-surface px-2 py-0.5">{fee}</span>}
           {coach.training_modes.slice(0, 2).map((m) => (
@@ -145,12 +146,12 @@ export function CoachTile({ coach }: { coach: CoachCardType }) {
       <div className="flex flex-1 flex-col p-3">
         <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:underline">{coach.full_name}</h3>
         <p className="mt-1 truncate text-xs text-muted">
-          {coach.sport_name}
+          <T>{coach.sport_name}</T>
           {coach.city_name ? ` · ${coach.city_name}` : ""}
         </p>
         <div className="mt-auto flex flex-wrap gap-1 pt-2 text-xs">
           {coach.learning_badge && <LearningBadge tier={coach.learning_badge} />}
-          {coach.years_experience != null && <span className="rounded-full bg-surface px-2 py-0.5">{coach.years_experience} yrs exp.</span>}
+          {coach.years_experience != null && <span className="rounded-full bg-surface px-2 py-0.5"><T vars={{ n: coach.years_experience }}>{"{n} yrs exp."}</T></span>}
         </div>
       </div>
     </Link>

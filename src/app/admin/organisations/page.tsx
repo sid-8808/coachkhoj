@@ -2,7 +2,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/ui";
 import { requireModule } from "@/lib/access";
 import { employmentLabel, orgTypeLabel, payLabel } from "@/lib/orgs";
-import { StatusPill } from "@/app/org/StatusPill";
+import { StatusPill } from "@/app/[lang]/org/StatusPill";
 import { SaveButton } from "../ui";
 import { addVacancy, decideJob, decideOrg, deleteVacancy } from "./actions";
 

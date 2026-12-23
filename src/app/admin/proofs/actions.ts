@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/revalidate";
 import { after } from "next/server";
 import { tierInfo, type BadgeTier } from "@/lib/badges";
 import { requestOrigin, sendEmail } from "@/lib/email";

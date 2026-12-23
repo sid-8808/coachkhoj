@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/revalidate";
 import { requireModule } from "@/lib/access";
 
 const UUID = /^[0-9a-f-]{36}$/i;

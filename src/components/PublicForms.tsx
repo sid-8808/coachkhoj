@@ -1,6 +1,6 @@
 "use client";
 
-import { sendEnquiry, submitContact, submitNomination, submitRemoval } from "@/app/actions";
+import { sendEnquiry, submitContact, submitNomination, submitRemoval } from "@/app/[lang]/actions";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ActionForm, Check, Field, inputCls } from "@/components/Forms";

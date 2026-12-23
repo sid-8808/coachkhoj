@@ -1,7 +1,8 @@
 "use client";
 
+import { T } from "@/components/T";
 import { Suspense, useEffect, useRef } from "react";
-import { LoginForm } from "@/app/login/LoginForm";
+import { LoginForm } from "@/app/[lang]/login/LoginForm";
 
 /** Sign-in pop-up. After signing in (code or Google), the person comes back to `next`. */
 export function LoginModal({ open, onClose, next, title, intro }: { open: boolean; onClose: () => void; next: string; title: string; intro?: string }) {
@@ -25,9 +26,9 @@ export function LoginModal({ open, onClose, next, title, intro }: { open: boolea
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="login-modal-title" className="font-display text-2xl font-semibold">
-              {title}
+              <T>{title}</T>
             </h2>
-            {intro && <p className="mt-1 text-sm text-muted">{intro}</p>}
+            {intro && <p className="mt-1 text-sm text-muted"><T>{intro}</T></p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-1 rounded-full p-2 text-xl leading-none hover:bg-surface">
             ×

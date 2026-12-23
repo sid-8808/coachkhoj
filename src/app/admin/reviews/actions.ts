@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/revalidate";
 import { requireModule } from "@/lib/access";
 
 export async function moderateReview(fd: FormData) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { FormState } from "@/app/actions";
+import type { FormState } from "@/app/[lang]/actions";
 
 type Action = (prev: FormState, fd: FormData) => Promise<FormState>;
 
