@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, SectionHeading } from "@/components/ui";
-import { getOpenJobs } from "@/lib/data";
+import { getGovVacancies, getOpenJobs } from "@/lib/data";
 import { SITE } from "@/lib/site";
+import { GovVacancies } from "./GovVacancies";
 import { JobsBrowser } from "./JobsBrowser";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Sports coaching jobs in India",
   description: `Coaching jobs at verified academies, schools and clubs. Apply free with your ${SITE.name} profile. No fees, ever.`,
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
 };
 
 export default async function Jobs() {
-  const jobs = await getOpenJobs();
+  const [jobs, gov] = await Promise.all([getOpenJobs(), getGovVacancies()]);
+  // Today in India, so "days left" matches the notification dates.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   return (
     <Container className="py-12">
       <SectionHeading
@@ -31,6 +34,7 @@ export default async function Jobs() {
         </Link>
       </div>
       <JobsBrowser jobs={jobs} />
+      <GovVacancies items={gov} today={today} />
     </Container>
   );
 }

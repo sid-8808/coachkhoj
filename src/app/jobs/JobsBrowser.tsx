@@ -17,8 +17,8 @@ export function JobsBrowser({ jobs }: { jobs: OpenJob[] }) {
   if (!jobs.length)
     return (
       <div className="rounded-2xl border border-dashed border-line p-10 text-center">
-        <p className="font-display text-xl font-semibold">No open jobs right now</p>
-        <p className="mt-2 text-sm text-muted">New openings appear here once verified organisations post them. Check back soon.</p>
+        <p className="font-display text-xl font-semibold">No jobs from verified organisations yet</p>
+        <p className="mt-2 text-sm text-muted">Academies and schools are joining now. Meanwhile, see the government vacancies below.</p>
       </div>
     );
 

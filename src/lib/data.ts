@@ -404,3 +404,25 @@ export async function getPublicJob(id: string) {
   const { data } = await db.rpc("public_job", { p_id: id });
   return (data as (Omit<import("@/lib/orgs").OpenJob, "org_slug" | "org_name" | "org_logo" | "org_type"> & { org: { slug: string; name: string; logo_url: string | null; org_type: string } }) | null) ?? null;
 }
+
+export type GovVacancy = {
+  id: string;
+  title: string;
+  body: string;
+  location: string | null;
+  sports: string | null;
+  posts: number | null;
+  pay: string | null;
+  opens_on: string | null;
+  closes_on: string;
+  apply_url: string;
+  source_url: string | null;
+  note: string | null;
+};
+/** Government coaching vacancies still open (closed ones are hidden by the database). */
+export async function getGovVacancies(): Promise<GovVacancy[]> {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db.from("gov_vacancies").select("*").order("closes_on", { ascending: true });
+  return (data as GovVacancy[] | null) ?? [];
+}

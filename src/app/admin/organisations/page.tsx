@@ -4,7 +4,7 @@ import { requireModule } from "@/lib/access";
 import { employmentLabel, orgTypeLabel, payLabel } from "@/lib/orgs";
 import { StatusPill } from "@/app/org/StatusPill";
 import { SaveButton } from "../ui";
-import { decideJob, decideOrg } from "./actions";
+import { addVacancy, decideJob, decideOrg, deleteVacancy } from "./actions";
 
 export const metadata = { title: "Organisations & jobs" };
 
@@ -16,10 +16,12 @@ type Job = { id: string; title: string; description: string; employment: string;
 
 export default async function OrgQueue() {
   const { sb } = await requireModule("jobs", "/admin/organisations");
-  const [{ data: orgs }, { data: jobs }] = await Promise.all([
+  const [{ data: orgs }, { data: jobs }, { data: vac }] = await Promise.all([
     sb.from("organisations").select("id,slug,name,org_type,about,website_url,status,rep_name,rep_role,rep_email,rep_phone,proof_path,created_at,moderation_note").order("created_at", { ascending: false }).limit(200),
     sb.rpc("jobs_queue"),
+    sb.from("gov_vacancies").select("id,title,body,closes_on").order("closes_on", { ascending: false }).limit(100),
   ]);
+  const vs = (vac ?? []) as { id: string; title: string; body: string; closes_on: string }[];
   const os = (orgs ?? []) as Org[];
   const js = (jobs ?? []) as Job[];
   const pendingOrgs = os.filter((o) => o.status === "pending");
@@ -134,6 +136,37 @@ export default async function OrgQueue() {
           </li>
         ))}
         {os.filter((o) => o.status !== "pending").length === 0 && <li className="p-3 text-muted">None yet.</li>}
+      </ul>
+
+      <h2 className="mt-10 font-display text-xl font-semibold">Government vacancies on /jobs</h2>
+      <p className="mt-1 text-sm text-muted">Link only to official notifications. Each one hides itself after its last date.</p>
+      <form action={addVacancy} className="mt-3 grid gap-3 rounded-2xl border border-line p-4 text-sm sm:grid-cols-2">
+        <input name="title" required placeholder="Post, e.g. Sports Coach (Advt 18/2026)" className="rounded-xl border border-line px-3 py-2" />
+        <input name="body" required placeholder="Recruiting body, e.g. HPRCA, Hamirpur" className="rounded-xl border border-line px-3 py-2" />
+        <input name="location" placeholder="Location" className="rounded-xl border border-line px-3 py-2" />
+        <input name="sports" placeholder="Sports" className="rounded-xl border border-line px-3 py-2" />
+        <input name="posts" type="number" min={1} placeholder="Number of posts" className="rounded-xl border border-line px-3 py-2" />
+        <input name="pay" placeholder="Pay" className="rounded-xl border border-line px-3 py-2" />
+        <label className="grid gap-1">Opens on<input name="opens_on" type="date" className="rounded-xl border border-line px-3 py-2" /></label>
+        <label className="grid gap-1">Last date *<input name="closes_on" type="date" required className="rounded-xl border border-line px-3 py-2" /></label>
+        <input name="apply_url" type="url" required placeholder="Official website / notification link *" className="rounded-xl border border-line px-3 py-2" />
+        <input name="source_url" type="url" placeholder="Where you found it (optional)" className="rounded-xl border border-line px-3 py-2" />
+        <input name="note" placeholder="Short note, e.g. age limit" className="rounded-xl border border-line px-3 py-2 sm:col-span-2" />
+        <div><SaveButton>Add vacancy</SaveButton></div>
+      </form>
+      <ul className="mt-3 divide-y divide-line rounded-2xl border border-line text-sm">
+        {vs.map((v) => (
+          <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+            <span>
+              <strong>{v.title}</strong> <span className="text-muted">· {v.body} · until {new Date(v.closes_on).toLocaleDateString("en-IN")}</span>
+            </span>
+            <form action={deleteVacancy}>
+              <input type="hidden" name="id" value={v.id} />
+              <button className="text-xs underline">Remove</button>
+            </form>
+          </li>
+        ))}
+        {vs.length === 0 && <li className="p-3 text-muted">None yet.</li>}
       </ul>
     </div>
   );
