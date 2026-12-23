@@ -6,7 +6,7 @@ import { FeaturedCoach } from "@/components/FeaturedCoach";
 import { SearchForm } from "@/components/SearchForm";
 import { StoryCover } from "@/components/StoryCover";
 import { ButtonLink, CoachTile, Container, SectionHeading } from "@/components/ui";
-import { getCities, getCoachOfTheDay, getLearningResources, getPosts, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
+import { getCities, getCoachOfTheDay, getLearningResources, getPosts, getSportCityCounts, getSports, isEsports, searchCoaches } from "@/lib/data";
 import { seoSlug } from "@/lib/site";
 
 export const revalidate = 900;
@@ -29,7 +29,7 @@ export default async function Home() {
   // Coaches per sport, so the grid only shows sports people can actually find coaches in.
   const perSport = new Map<string, number>();
   for (const r of counts) perSport.set(r.sport_slug, (perSport.get(r.sport_slug) ?? 0) + r.coaches);
-  const liveSports = sports.filter((s) => (perSport.get(s.slug) ?? 0) > 0).sort((a, b) => (perSport.get(b.slug) ?? 0) - (perSport.get(a.slug) ?? 0));
+  const liveSports = sports.filter((s) => !isEsports(s) && (perSport.get(s.slug) ?? 0) > 0).sort((a, b) => (perSport.get(b.slug) ?? 0) - (perSport.get(a.slug) ?? 0));
   const cityCount = new Set(counts.map((r) => r.city_slug)).size;
 
   // One coach from each of the ten biggest sports: a varied first look at the directory.
@@ -166,6 +166,26 @@ export default async function Home() {
               See all sports and cities
             </Link>
           </p>
+        </Container>
+      </section>
+
+      {/* Esports: its own category, beside the Olympic sports */}
+      <section>
+        <Container className="pb-4">
+          <Link
+            href="/esports-coaches"
+            className="group flex flex-col gap-4 rounded-3xl border border-line p-6 hover:border-ink sm:flex-row sm:items-center sm:justify-between sm:p-8"
+          >
+            <span>
+              <span className="block text-xs font-bold uppercase tracking-[0.18em] text-muted">New category</span>
+              <span className="mt-1 block font-display text-2xl font-semibold text-ink">Esports coaches</span>
+              <span className="mt-1 block text-sm text-muted">
+                Coaches for recognised competitive titles such as BGMI, League of Legends, eFootball and Street Fighter 6. Mostly online.
+                {(perSport.get("esports") ?? 0) > 0 ? ` ${perSport.get("esports")} listed.` : " Be among the first to list."}
+              </span>
+            </span>
+            <span className="shrink-0 text-sm font-semibold underline decoration-gold decoration-2 underline-offset-4">Browse esports coaches</span>
+          </Link>
         </Container>
       </section>
 

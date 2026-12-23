@@ -9,7 +9,7 @@ import { SITE } from "@/lib/site";
 
 const NAV = [
   { href: "/coaches", label: "Find a coach" },
-  { href: "/coach-of-the-day", label: "Coach of the Day" },
+  { href: "/esports-coaches", label: "Esports" },
   { href: "/coach-stories", label: "Coach stories" },
   { href: "/national-coaches", label: "National coaches" },
   { href: "/for-coaches", label: "For coaches" },

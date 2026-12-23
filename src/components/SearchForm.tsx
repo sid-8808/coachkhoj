@@ -1,4 +1,4 @@
-import type { City, Sport } from "@/lib/data";
+import { type City, type Sport, isEsports } from "@/lib/data";
 
 export function SearchForm({
   sports,
@@ -22,11 +22,18 @@ export function SearchForm({
       <label className="sr-only" htmlFor="sf-sport">Sport</label>
       <select id="sf-sport" name="sport" defaultValue={defaults.sport ?? ""} className={field}>
         <option value="">All sports</option>
-        {sports.map((s) => (
-          <option key={s.slug} value={s.slug}>
-            {s.name}
-          </option>
-        ))}
+        <optgroup label="Olympic sports">
+          {sports
+            .filter((s) => !isEsports(s))
+            .map((s) => (
+              <option key={s.slug} value={s.slug}>
+                {s.name}
+              </option>
+            ))}
+        </optgroup>
+        <optgroup label="Esports">
+          <option value="esports">Esports (online)</option>
+        </optgroup>
       </select>
       <label className="sr-only" htmlFor="sf-city">City</label>
       <select id="sf-city" name="city" defaultValue={defaults.city ?? ""} className={field}>

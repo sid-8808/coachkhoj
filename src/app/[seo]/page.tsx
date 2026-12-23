@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SportPhoto } from "@/components/SportPhoto";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs, ButtonLink, CoachTile, Container, EmptyState, JsonLd } from "@/components/ui";
-import { getCities, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
+import { getCities, getEsportsTitles, getSportCityCounts, getSports, isEsports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 import { photoUrl, sportPhoto } from "@/lib/stock";
 
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/[seo]">): Promise
   if (!r) return {};
   const where = r.city ? ` in ${r.city.name}` : "";
   const { total } = await searchCoaches({ sport: r.sport.slug, city: r.city?.slug, limit: 1 });
-  const title = `${r.sport.name} coaches${where}`;
+  const title = isEsports(r.sport) ? "Esports coaches in India" : `${r.sport.name} coaches${where}`;
   return {
     title: `${title}: compare experience and fees`,
     description: `Find ${total > 0 ? `${total} ` : ""}${r.sport.name.toLowerCase()} coaches${where}. Compare experience, certifications and fees, and contact coaches directly for free on ${SITE.name}.`,
@@ -56,13 +56,17 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
   const r = await resolve(seo);
   if (!r) notFound();
   const { sport, city, sports } = r;
+  const esports = isEsports(sport);
+  // Esports coaching is mostly online, so there are no city pages for it.
+  if (esports && city) permanentRedirect(`/${seoSlug(sport.slug)}`);
+  const titles = esports ? await getEsportsTitles() : [];
 
   const [{ coaches, total }, counts] = await Promise.all([
     searchCoaches({ sport: sport.slug, city: city?.slug, limit: 60 }),
     getSportCityCounts(),
   ]);
 
-  const title = `${sport.name} coaches${city ? ` in ${city.name}` : ""}`;
+  const title = esports ? "Esports coaches in India" : `${sport.name} coaches${city ? ` in ${city.name}` : ""}`;
   const fees = coaches.flatMap((c) => [c.fee_min, c.fee_max]).filter((n): n is number => n != null);
   const feeRange = fees.length ? formatFee(Math.min(...fees), Math.max(...fees), "month") : null;
   const verified = coaches.filter((c) => c.verified).length;
@@ -72,7 +76,26 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
     ? counts.filter((c) => c.city_slug === city.slug && c.sport_slug !== sport.slug).slice(0, 24)
     : [];
 
-  const faqs = [
+  const faqs = esports
+    ? [
+        {
+          q: "Which games do esports coaches on CoachKhoj teach?",
+          a: `Recognised competitive titles only: ${titles.filter((t) => t.slug !== "pubg-mobile").map((t) => t.name).join(", ")}. These are the Asian Games medal titles plus BGMI. We don't list coaches for betting, fantasy or other real-money games, which are banned in India.`,
+        },
+        {
+          q: "Is esports a recognised sport in India?",
+          a: "Yes. The Promotion and Regulation of Online Gaming Act, 2025 recognises e-sports registered under the National Sports Governance Act, 2025 as a legitimate competitive sport, under the Ministry of Youth Affairs and Sports.",
+        },
+        {
+          q: "How do I check an esports coach?",
+          a: "Ask for their team history and tournament results, and watch a review session before paying. Coaching usually happens online. For players under 18, a parent should take part in every conversation and session.",
+        },
+        {
+          q: `Does ${SITE.name} run esports coaching?`,
+          a: `No. ${SITE.name} is a free listing portal. Coaches are independent; you agree sessions and fees directly with them.`,
+        },
+      ]
+    : [
     {
       q: `How do I find a good ${sport.name.toLowerCase()} coach${city ? ` in ${city.name}` : ""}?`,
       a: `Compare coaches by experience, certifications and achievements, then book a trial session before you commit. ${SITE.name} lists ${total} ${sport.name.toLowerCase()} coach${total === 1 ? "" : "es"}${city ? ` in ${city.name}` : ""}.`,
@@ -144,6 +167,30 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
           : `We don't have ${sport.name.toLowerCase()} coaches listed${city ? ` in ${city.name}` : ""} yet.`}
       </p>
 
+      {esports && (
+        <div className="mt-6 grid gap-4 rounded-2xl border border-line p-5 md:grid-cols-[1.4fr_1fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Recognised titles</p>
+            <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+              {titles
+                .filter((t) => t.slug !== "pubg-mobile")
+                .map((t) => (
+                  <li key={t.slug} className="rounded-full border border-line px-3 py-1">
+                    {t.name}
+                  </li>
+                ))}
+            </ul>
+          </div>
+          <div className="rounded-xl bg-surface p-4 text-sm">
+            <p className="font-semibold">For parents of young players</p>
+            <p className="mt-1 text-muted">
+              Most esports coaching is online. For players under 18, a parent should join every call and session, and never share
+              account passwords. We don&apos;t list real-money, betting or fantasy games.
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="mt-8">
         {coaches.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -176,7 +223,7 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
           </dl>
         </div>
         <div className="space-y-8">
-          {otherCities.length > 0 && (
+          {!esports && otherCities.length > 0 && (
             <LinkCloud
               title={`${sport.name} coaches in other cities`}
               links={otherCities.map((c) => [`/${seoSlug(c.sport_slug, c.city_slug)}`, c.city_name])}
@@ -191,7 +238,7 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
           {!city && (
             <LinkCloud
               title="Other sports"
-              links={sports.filter((s) => s.slug !== sport.slug).slice(0, 20).map((s) => [`/${seoSlug(s.slug)}`, s.name])}
+              links={sports.filter((s) => s.slug !== sport.slug && !isEsports(s)).slice(0, 20).map((s) => [`/${seoSlug(s.slug)}`, s.name])}
             />
           )}
         </div>

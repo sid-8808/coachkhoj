@@ -3,7 +3,11 @@ import type { BadgeTier } from "@/lib/badges";
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/clients";
 
-export type Sport = { id: number; slug: string; name: string; emoji: string | null; sort_order: number };
+export type Sport = { id: number; slug: string; name: string; emoji: string | null; sort_order: number; category?: "olympic" | "esports" };
+export type EsportsTitle = { slug: string; name: string; note: string | null; sort_order: number };
+
+/** Esports is a separate category; everything else on CoachKhoj is an Olympic sport. */
+export const isEsports = (s: { slug?: string; category?: string } | null | undefined) => s?.category === "esports" || s?.slug === "esports";
 export type City = { id: number; slug: string; name: string; state: string | null; country: string };
 
 export type CoachCard = {
@@ -67,8 +71,9 @@ export type Coach = {
   featured_opt_in: boolean;
   published_at: string | null;
   updated_at: string;
-  sport: { slug: string; name: string } | null;
+  sport: { slug: string; name: string; category?: "olympic" | "esports" } | null;
   city: { slug: string; name: string; state: string | null; country: string } | null;
+  esports_titles?: string[];
 };
 
 export type Post = {
@@ -331,3 +336,10 @@ export async function getApprovedReviews(coachId: string): Promise<Review[]> {
     .limit(50);
   return (data as Review[]) ?? [];
 }
+
+export const getEsportsTitles = cache(async (): Promise<EsportsTitle[]> => {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db.from("esports_titles").select("slug,name,note,sort_order").order("sort_order");
+  return (data as EsportsTitle[]) ?? [];
+});

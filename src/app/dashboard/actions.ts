@@ -79,6 +79,8 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
     fee_max,
     fee_unit: ["session", "month", "hour"].includes(str(fd, "fee_unit")) ? str(fd, "fee_unit") : "month",
     training_modes: fd.getAll("training_modes").map(String).filter((m) => ["private", "group", "online", "camp"].includes(m)),
+    // The database keeps only recognised titles, and only on esports profiles.
+    esports_titles: fd.getAll("esports_titles").map(String).filter((t) => /^[a-z0-9-]{1,40}$/.test(t)).slice(0, 14),
     age_groups: fd.getAll("age_groups").map(String).filter((m) => ["kids", "teens", "adults", "pro"].includes(m)),
     achievements: achievements.slice(0, 30),
     certifications: certifications.slice(0, 20),

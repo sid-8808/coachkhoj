@@ -9,6 +9,7 @@ import { VISIBILITY_LABELS, type Visibility } from "@/lib/consent";
 import { browserClient } from "@/lib/supabase/browser";
 
 type CoachRow = {
+  esports_titles?: string[];
   id: string;
   full_name: string;
   headline: string | null;
@@ -54,13 +55,15 @@ export function ProfileEditor({
   sports,
   cities,
   needsBaseConsent,
+  esportsTitles = [],
 }: {
   userId: string;
   coach: CoachRow;
   contact: { email: string; phone: string; emailVisibility: Visibility; phoneVisibility: Visibility };
   needsBaseConsent: boolean;
-  sports: { id: number; name: string }[];
+  sports: { id: number; name: string; esports?: boolean }[];
   cities: { id: number; name: string; state: string | null }[];
+  esportsTitles?: { slug: string; name: string }[];
 }) {
   const [state, action, pending] = useActionState(saveProfile, null);
   const [photo, setPhoto] = useState(coach?.photo_url ?? "");
@@ -155,11 +158,24 @@ export function ProfileEditor({
             <F label="Main sport *">
               <select name="sport_id" required defaultValue={coach?.sport_id ?? ""} className={inputCls}>
                 <option value="">Choose…</option>
-                {sports.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
+                <optgroup label="Olympic sports">
+                  {sports
+                    .filter((s) => !s.esports)
+                    .map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Esports">
+                  {sports
+                    .filter((s) => s.esports)
+                    .map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                </optgroup>
               </select>
             </F>
           </Row>
@@ -196,6 +212,20 @@ export function ProfileEditor({
               <input name="languages" defaultValue={coach?.languages.join(", ") ?? ""} placeholder="Hindi, English" className={inputCls} />
             </F>
           </Row>
+          {sports.find((x) => String(x.id) === preview.sportId)?.esports && (
+            <div className="grid gap-2 rounded-2xl bg-surface p-4">
+              <Checks
+                name="esports_titles"
+                label="Games you coach *"
+                options={esportsTitles.map((t) => [t.slug, t.name])}
+                selected={coach?.esports_titles ?? []}
+              />
+              <p className="text-xs text-muted">
+                Only recognised competitive titles. Real-money, betting and fantasy games can&apos;t be listed. City is optional if you coach
+                online only.
+              </p>
+            </div>
+          )}
           <Checks name="training_modes" label="Formats" options={MODES} selected={coach?.training_modes ?? []} />
           <Checks name="age_groups" label="Who you coach" options={AGES} selected={coach?.age_groups ?? []} />
           <div className="grid gap-3 sm:grid-cols-3">

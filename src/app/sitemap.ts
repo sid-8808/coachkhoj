@@ -21,10 +21,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...sports
-      .filter((s) => (sportTotals.get(s.slug) ?? 0) >= SITE.minCoachesToIndex)
+      .filter((s) => (sportTotals.get(s.slug) ?? 0) >= SITE.minCoachesToIndex || s.slug === "esports")
       .map((s) => ({ url: absoluteUrl(`/${seoSlug(s.slug)}`), changeFrequency: "weekly" as const, priority: 0.8 })),
     ...counts
-      .filter((c) => c.coaches >= SITE.minCoachesToIndex)
+      .filter((c) => c.coaches >= SITE.minCoachesToIndex && c.sport_slug !== "esports")
       .map((c) => ({ url: absoluteUrl(`/${seoSlug(c.sport_slug, c.city_slug)}`), changeFrequency: "weekly" as const, priority: 0.8 })),
     ...coaches.filter((c) => c.indexable !== false).map((c) => ({ url: absoluteUrl(`/coach/${c.slug}`), lastModified: new Date(c.updated_at), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...posts.map((p) => ({ url: absoluteUrl(`/${p.kind === "story" ? "coach-stories" : "blog"}/${p.slug}`), lastModified: new Date(p.updated_at), changeFrequency: "monthly" as const, priority: 0.5 })),

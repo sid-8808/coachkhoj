@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ProfileEditor } from "./ProfileEditor";
-import { getCities, getSports } from "@/lib/data";
+import { getCities, getEsportsTitles, getSports, isEsports } from "@/lib/data";
 import { type Visibility } from "@/lib/consent";
 import { userClient } from "@/lib/supabase/clients";
 
@@ -13,10 +13,11 @@ export default async function ProfilePage() {
   const { data: auth } = await sb.auth.getUser();
   if (!auth.user) redirect("/login?next=/dashboard/profile");
 
-  const [{ data: coach }, sports, cities] = await Promise.all([
+  const [{ data: coach }, sports, cities, titles] = await Promise.all([
     sb.from("coaches").select("*").eq("user_id", auth.user.id).maybeSingle(),
     getSports(),
     getCities(),
+    getEsportsTitles(),
   ]);
   const [{ data: priv }, { data: consents }] = await Promise.all([
     coach
@@ -62,7 +63,8 @@ export default async function ProfilePage() {
           phoneVisibility: (priv?.phone_visibility as Visibility) ?? "hidden",
         }}
         needsBaseConsent={!hasBaseConsent}
-        sports={sports.map((s) => ({ id: s.id, name: s.name }))}
+        sports={sports.map((s) => ({ id: s.id, name: s.name, esports: isEsports(s) }))}
+        esportsTitles={titles.filter((t) => t.slug !== "pubg-mobile")}
         cities={cities.map((c) => ({ id: c.id, name: c.name, state: c.state }))}
       />
     </div>

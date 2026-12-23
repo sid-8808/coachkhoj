@@ -1,4 +1,4 @@
-import { getLearningResources, getNationalCoaches, getPosts, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
+import { getEsportsTitles, getLearningResources, getNationalCoaches, getPosts, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, seoSlug } from "@/lib/site";
 
 export const revalidate = 86400;
@@ -14,10 +14,11 @@ export async function GET() {
     getNationalCoaches(),
     searchCoaches({ limit: 1 }),
   ]);
+  const esportsTitles = (await getEsportsTitles()).filter((t) => t.slug !== "pubg-mobile");
   const perSport = new Map<string, number>();
   for (const r of counts) perSport.set(r.sport_slug, (perSport.get(r.sport_slug) ?? 0) + r.coaches);
-  const live = sports.filter((s) => (perSport.get(s.slug) ?? 0) > 0).sort((a, b) => (perSport.get(b.slug) ?? 0) - (perSport.get(a.slug) ?? 0));
-  const cityPages = counts.filter((c) => c.coaches >= SITE.minCoachesToIndex).sort((a, b) => b.coaches - a.coaches);
+  const live = sports.filter((s) => s.slug !== "esports" && (perSport.get(s.slug) ?? 0) > 0).sort((a, b) => (perSport.get(b.slug) ?? 0) - (perSport.get(a.slug) ?? 0));
+  const cityPages = counts.filter((c) => c.coaches >= SITE.minCoachesToIndex && c.sport_slug !== "esports").sort((a, b) => b.coaches - a.coaches);
   const cities = new Set(counts.map((c) => c.city_slug)).size;
   const today = new Date().toISOString().slice(0, 10);
 
@@ -43,6 +44,9 @@ export async function GET() {
 
 ## Coaches by sport
 ${live.map((s) => `- [${s.name} coaches](${absoluteUrl(`/${seoSlug(s.slug)}`)}): ${perSport.get(s.slug)} listed`).join("\n")}
+
+## Esports coaches (separate category)
+CoachKhoj lists Olympic sports, plus Esports as its own category. [Esports coaches](${absoluteUrl("/esports-coaches")}): ${perSport.get("esports") ?? 0} listed, mostly online. Only recognised competitive titles are listed (no real-money, betting or fantasy games, which are banned in India): ${esportsTitles.map((t) => t.name).join(", ")}.
 
 ## Coaches by sport and city
 ${cityPages.map((c) => `- [${c.sport_name} coaches in ${c.city_name}](${absoluteUrl(`/${seoSlug(c.sport_slug, c.city_slug)}`)}): ${c.coaches} listed`).join("\n")}

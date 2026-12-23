@@ -7,7 +7,7 @@ import { EnquiryForm } from "@/components/PublicForms";
 import { LearningBadge } from "@/components/LearningBadge";
 import { tierInfo } from "@/lib/badges";
 import { Avatar, Breadcrumbs, CoachTile, Container, JsonLd, VerifiedBadge } from "@/components/ui";
-import { type Coach, getCoach, getCoachLearning, getApprovedReviews, getPublicContact, getSports, searchCoaches } from "@/lib/data";
+import { type Coach, getCoach, getCoachLearning, getApprovedReviews, getEsportsTitles, getPublicContact, getSports, isEsports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 import { isIndexableProfile, profileStrength } from "@/lib/profile";
 
@@ -69,10 +69,12 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
   const { slug } = await params;
   const [c, sports] = await Promise.all([getCoach(slug), getSports()]);
   if (!c || !c.sport) notFound();
-  const [publicContact, courses, nearby] = await Promise.all([
+  const esports = isEsports(c.sport);
+  const [publicContact, courses, nearby, titleList] = await Promise.all([
     getPublicContact(c.id),
     getCoachLearning(c.id),
-    searchCoaches({ sport: c.sport.slug, city: c.city?.slug, limit: 6 }),
+    searchCoaches({ sport: c.sport.slug, city: esports ? undefined : c.city?.slug, limit: 6 }),
+    esports ? getEsportsTitles() : Promise.resolve([]),
   ]);
   const more = nearby.coaches.filter((x) => x.id !== c.id).slice(0, 5);
   const reviews = await getApprovedReviews(c.id);
@@ -120,7 +122,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
               ...(c.sport
-                ? [{ "@type": "ListItem", position: 2, name: `${c.sport.name} coaches`, item: absoluteUrl(`/${seoSlug(c.sport.slug, c.city?.slug)}`) }]
+                ? [{ "@type": "ListItem", position: 2, name: `${c.sport.name} coaches`, item: absoluteUrl(`/${seoSlug(c.sport.slug, esports ? undefined : c.city?.slug)}`) }]
                 : []),
               { "@type": "ListItem", position: 3, name: c.full_name, item: absoluteUrl(`/coach/${c.slug}`) },
             ],
@@ -130,7 +132,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
       <Breadcrumbs
         items={[
           { name: "Home", href: "/" },
-          ...(c.sport ? [{ name: `${c.sport.name} coaches${c.city ? ` in ${c.city.name}` : ""}`, href: `/${seoSlug(c.sport.slug, c.city?.slug)}` }] : []),
+          ...(c.sport ? [{ name: `${c.sport.name} coaches${c.city && !esports ? ` in ${c.city.name}` : ""}`, href: `/${seoSlug(c.sport.slug, esports ? undefined : c.city?.slug)}` }] : []),
           { name: c.full_name },
         ]}
       />
@@ -172,6 +174,12 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
                 {c.city ? ` · ${c.area ? `${c.area}, ` : ""}${c.city.name}${c.city.state ? `, ${c.city.state}` : ""}` : ""}
               </p>
               {c.headline && <p className="mt-3 text-lg text-ink/85">{c.headline}</p>}
+              {esports && (c.esports_titles?.length ?? 0) > 0 && (
+                <p className="mt-3 text-sm">
+                  <span className="font-semibold">Games: </span>
+                  {(c.esports_titles ?? []).map((t) => titleList.find((x) => x.slug === t)?.name ?? t).join(" · ")}
+                </p>
+              )}
               <div className="mt-4 flex flex-wrap gap-2 text-sm">
                 {c.years_experience != null && <Chip>{c.years_experience} years coaching</Chip>}
                 {fee && <Chip>{fee}</Chip>}
@@ -373,7 +381,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
                   Tell {c.full_name.split(" ")[0]} on WhatsApp
                 </a>
                 <Link
-                  href={`/${seoSlug(c.sport.slug, c.city?.slug)}`}
+                  href={`/${seoSlug(c.sport.slug, esports ? undefined : c.city?.slug)}`}
                   className="block rounded-xl border border-ink px-4 py-2.5 text-center text-sm font-semibold text-ink hover:bg-ink hover:text-white"
                 >
                   See other {c.sport.name.toLowerCase()} coaches{c.city ? ` in ${c.city.name}` : ""}
@@ -413,9 +421,9 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
         <section className="mt-16 border-t border-line pt-10">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="font-display text-2xl font-semibold">
-              More {c.sport.name.toLowerCase()} coaches{c.city ? ` in ${c.city.name}` : ""}
+              More {c.sport.name.toLowerCase()} coaches{c.city && !esports ? ` in ${c.city.name}` : ""}
             </h2>
-            <Link href={`/${seoSlug(c.sport.slug, c.city?.slug)}`} className="text-sm font-semibold underline decoration-gold decoration-2 underline-offset-4">
+            <Link href={`/${seoSlug(c.sport.slug, esports ? undefined : c.city?.slug)}`} className="text-sm font-semibold underline decoration-gold decoration-2 underline-offset-4">
               See all
             </Link>
           </div>
