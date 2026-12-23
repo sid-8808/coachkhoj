@@ -74,6 +74,9 @@ export type Coach = {
   sport: { slug: string; name: string; category?: "olympic" | "esports" } | null;
   city: { slug: string; name: string; state: string | null; country: string } | null;
   esports_titles?: string[];
+  esports_ranks?: Record<string, string>;
+  esports_specialties?: string[];
+  hours_coached?: number | null;
 };
 
 export type Post = {
@@ -343,3 +346,11 @@ export const getEsportsTitles = cache(async (): Promise<EsportsTitle[]> => {
   const { data } = await db.from("esports_titles").select("slug,name,note,sort_order").order("sort_order");
   return (data as EsportsTitle[]) ?? [];
 });
+
+export async function getEsportsCoaches(): Promise<import("@/lib/esports").EsportsCoach[]> {
+  const db = publicClient();
+  if (!db) return [];
+  const { data, error } = await db.rpc("esports_coaches");
+  if (error || !Array.isArray(data)) return [];
+  return data as import("@/lib/esports").EsportsCoach[];
+}

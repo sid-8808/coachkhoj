@@ -7,9 +7,13 @@ import { saveProfile } from "../actions";
 import { inputCls } from "@/components/Forms";
 import { VISIBILITY_LABELS, type Visibility } from "@/lib/consent";
 import { browserClient } from "@/lib/supabase/browser";
+import { EsportsFields } from "./EsportsFields";
 
 type CoachRow = {
   esports_titles?: string[];
+  esports_ranks?: Record<string, string>;
+  esports_specialties?: string[];
+  hours_coached?: number | null;
   id: string;
   full_name: string;
   headline: string | null;
@@ -213,18 +217,13 @@ export function ProfileEditor({
             </F>
           </Row>
           {sports.find((x) => String(x.id) === preview.sportId)?.esports && (
-            <div className="grid gap-2 rounded-2xl bg-surface p-4">
-              <Checks
-                name="esports_titles"
-                label="Games you coach *"
-                options={esportsTitles.map((t) => [t.slug, t.name])}
-                selected={coach?.esports_titles ?? []}
-              />
-              <p className="text-xs text-muted">
-                Only recognised competitive titles. Real-money, betting and fantasy games can&apos;t be listed. City is optional if you coach
-                online only.
-              </p>
-            </div>
+            <EsportsFields
+              titles={esportsTitles}
+              selected={coach?.esports_titles ?? []}
+              ranks={coach?.esports_ranks ?? {}}
+              specialties={coach?.esports_specialties ?? []}
+              hours={coach?.hours_coached ?? null}
+            />
           )}
           <Checks name="training_modes" label="Formats" options={MODES} selected={coach?.training_modes ?? []} />
           <Checks name="age_groups" label="Who you coach" options={AGES} selected={coach?.age_groups ?? []} />

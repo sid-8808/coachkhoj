@@ -3,7 +3,8 @@ import Link from "next/link";
 import { SportPhoto } from "@/components/SportPhoto";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs, ButtonLink, CoachTile, Container, EmptyState, JsonLd } from "@/components/ui";
-import { getCities, getEsportsTitles, getSportCityCounts, getSports, isEsports, searchCoaches } from "@/lib/data";
+import { getCities, getEsportsCoaches, getEsportsTitles, getSportCityCounts, getSports, isEsports, searchCoaches } from "@/lib/data";
+import { EsportsDirectory } from "./EsportsDirectory";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 import { photoUrl, sportPhoto } from "@/lib/stock";
 
@@ -59,7 +60,7 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
   const esports = isEsports(sport);
   // Esports coaching is mostly online, so there are no city pages for it.
   if (esports && city) permanentRedirect(`/${seoSlug(sport.slug)}`);
-  const titles = esports ? await getEsportsTitles() : [];
+  const [titles, esportsCoaches] = esports ? await Promise.all([getEsportsTitles(), getEsportsCoaches()]) : [[], []];
 
   const [{ coaches, total }, counts] = await Promise.all([
     searchCoaches({ sport: sport.slug, city: city?.slug, limit: 60 }),
@@ -116,6 +117,130 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
     },
   ];
 
+  if (esports) {
+    const games = titles.filter((t) => t.slug !== "pubg-mobile");
+    const verifiedCount = esportsCoaches.filter((c) => c.verified).length;
+    return (
+      <>
+        <JsonLd
+          data={[
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+                { "@type": "ListItem", position: 2, name: title, item: absoluteUrl(`/${seo}`) },
+              ],
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "ItemList",
+              name: title,
+              numberOfItems: esportsCoaches.length,
+              itemListElement: esportsCoaches.slice(0, 30).map((c, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                url: absoluteUrl(`/coach/${c.slug}`),
+                name: c.full_name,
+              })),
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+            },
+          ]}
+        />
+        <section className="relative overflow-hidden bg-ink text-white">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_90%_at_85%_10%,rgba(245,184,0,0.28),transparent_60%),radial-gradient(40%_60%_at_0%_100%,rgba(245,184,0,0.12),transparent_60%)]" />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+            style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "40px 40px" }}
+          />
+          <Container className="relative py-12 sm:py-16">
+            <nav aria-label="Breadcrumb" className="text-sm text-white/60">
+              <Link href="/" className="hover:text-white">
+                Home
+              </Link>{" "}
+              / <span className="text-white/90">Esports coaches</span>
+            </nav>
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-gold">New category · Esports</p>
+            <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-[1.05] sm:text-6xl">
+              Find your esports coach.
+            </h1>
+            <p className="mt-4 max-w-2xl text-lg text-white/75">
+              Pick your game, compare rank, specialty and fees, and message the coach directly. Free, with no commission. India&apos;s
+              recognised competitive titles only.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-2">
+              <a href="#coaches" className="rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink hover:bg-gold-deep">
+                Find a coach
+              </a>
+              <Link href="/login?next=/dashboard" className="rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold hover:border-white">
+                I&apos;m a coach: list me free
+              </Link>
+              <a href="#parents" className="rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold hover:border-white">
+                For parents
+              </a>
+            </div>
+            <dl className="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-white/15 pt-6">
+              <div>
+                <dt className="text-xs text-white/60">Coaches</dt>
+                <dd className="font-display text-3xl font-semibold">{esportsCoaches.length}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-white/60">Games</dt>
+                <dd className="font-display text-3xl font-semibold">{games.length}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-white/60">Verified</dt>
+                <dd className="font-display text-3xl font-semibold">{verifiedCount}</dd>
+              </div>
+            </dl>
+          </Container>
+        </section>
+
+        <Container className="py-10">
+          <EsportsDirectory coaches={esportsCoaches} titles={games} />
+
+          <section id="parents" className="mt-14 grid scroll-mt-24 gap-4 rounded-2xl bg-gold-soft p-6 md:grid-cols-[auto_1fr] md:items-center">
+            <p className="text-3xl" aria-hidden="true">
+              🛡️
+            </p>
+            <div>
+              <h2 className="font-display text-xl font-semibold">For parents of young players</h2>
+              <p className="mt-1 text-sm text-ink/80">
+                Most esports coaching is online. For players under 18, a parent should join every call and session, and never share
+                account passwords. CoachKhoj lists coaches; it doesn&apos;t run sessions or take payments. We don&apos;t list real-money,
+                betting or fantasy games.
+              </p>
+            </div>
+          </section>
+
+          <section className="mt-14 grid gap-10 md:grid-cols-2">
+            <div>
+              <h2 className="font-display text-2xl font-semibold">Questions players and parents ask</h2>
+              <dl className="mt-4 space-y-5">
+                {faqs.map((f) => (
+                  <div key={f.q}>
+                    <dt className="font-semibold">{f.q}</dt>
+                    <dd className="mt-1 text-sm text-muted">{f.a}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="space-y-8">
+              <LinkCloud
+                title="Olympic sports coaches"
+                links={sports.filter((s) => !isEsports(s)).slice(0, 20).map((s) => [`/${seoSlug(s.slug)}`, s.name])}
+              />
+            </div>
+          </section>
+        </Container>
+      </>
+    );
+  }
+
   return (
     <Container className="py-10">
       <JsonLd
@@ -167,29 +292,6 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
           : `We don't have ${sport.name.toLowerCase()} coaches listed${city ? ` in ${city.name}` : ""} yet.`}
       </p>
 
-      {esports && (
-        <div className="mt-6 grid gap-4 rounded-2xl border border-line p-5 md:grid-cols-[1.4fr_1fr]">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">Recognised titles</p>
-            <ul className="mt-3 flex flex-wrap gap-2 text-sm">
-              {titles
-                .filter((t) => t.slug !== "pubg-mobile")
-                .map((t) => (
-                  <li key={t.slug} className="rounded-full border border-line px-3 py-1">
-                    {t.name}
-                  </li>
-                ))}
-            </ul>
-          </div>
-          <div className="rounded-xl bg-surface p-4 text-sm">
-            <p className="font-semibold">For parents of young players</p>
-            <p className="mt-1 text-muted">
-              Most esports coaching is online. For players under 18, a parent should join every call and session, and never share
-              account passwords. We don&apos;t list real-money, betting or fantasy games.
-            </p>
-          </div>
-        </div>
-      )}
 
       <div className="mt-8">
         {coaches.length ? (

@@ -1,3 +1,4 @@
+import { specialtyLabel } from "@/lib/esports";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactReveal } from "./ContactReveal";
@@ -175,9 +176,19 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
               </p>
               {c.headline && <p className="mt-3 text-lg text-ink/85">{c.headline}</p>}
               {esports && (c.esports_titles?.length ?? 0) > 0 && (
-                <p className="mt-3 text-sm">
-                  <span className="font-semibold">Games: </span>
-                  {(c.esports_titles ?? []).map((t) => titleList.find((x) => x.slug === t)?.name ?? t).join(" · ")}
+                <ul className="mt-3 flex flex-wrap gap-1.5 text-sm">
+                  {(c.esports_titles ?? []).map((t) => (
+                    <li key={t} className="rounded-md bg-ink px-2.5 py-1 font-semibold text-white">
+                      <span className="text-gold">{titleList.find((x) => x.slug === t)?.name ?? t}</span>
+                      {c.esports_ranks?.[t] ? ` · ${c.esports_ranks[t]}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {esports && (c.esports_specialties?.length ?? 0) > 0 && (
+                <p className="mt-2 text-sm text-muted">
+                  Specialises in {(c.esports_specialties ?? []).map(specialtyLabel).join(", ")}
+                  {c.hours_coached != null ? ` · ${c.hours_coached}h coached` : ""}
                 </p>
               )}
               <div className="mt-4 flex flex-wrap gap-2 text-sm">
