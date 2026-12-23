@@ -138,9 +138,14 @@ export default async function OrgQueue() {
         {os.filter((o) => o.status !== "pending").length === 0 && <li className="p-3 text-muted">None yet.</li>}
       </ul>
 
-      <h2 className="mt-10 font-display text-xl font-semibold">Government vacancies on /jobs</h2>
-      <p className="mt-1 text-sm text-muted">Link only to official notifications. Each one hides itself after its last date.</p>
+      <h2 className="mt-10 font-display text-xl font-semibold">Government and school vacancies on /jobs</h2>
+      <p className="mt-1 text-sm text-muted">Link only to official notifications or the school&apos;s own careers page. Each one hides itself after its last date.</p>
       <form action={addVacancy} className="mt-3 grid gap-3 rounded-2xl border border-line p-4 text-sm sm:grid-cols-2">
+        <select name="kind" className="rounded-xl border border-line px-3 py-2">
+          <option value="government">Government</option>
+          <option value="school">School</option>
+        </select>
+        <label className="flex items-center gap-2"><input type="checkbox" name="rolling" /> Open all year (no fixed last date; use a recheck date below)</label>
         <input name="title" required placeholder="Post, e.g. Sports Coach (Advt 18/2026)" className="rounded-xl border border-line px-3 py-2" />
         <input name="body" required placeholder="Recruiting body, e.g. HPRCA, Hamirpur" className="rounded-xl border border-line px-3 py-2" />
         <input name="location" placeholder="Location" className="rounded-xl border border-line px-3 py-2" />

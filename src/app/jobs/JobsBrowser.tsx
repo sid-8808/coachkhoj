@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { EMPLOYMENT, employmentLabel, orgTypeLabel, payLabel, type OpenJob } from "@/lib/orgs";
 
-export function JobsBrowser({ jobs }: { jobs: OpenJob[] }) {
+export function JobsBrowser({ jobs, compact = false }: { jobs: OpenJob[]; compact?: boolean }) {
   const [sport, setSport] = useState("");
   const [city, setCity] = useState("");
   const [type, setType] = useState("");
@@ -16,15 +16,15 @@ export function JobsBrowser({ jobs }: { jobs: OpenJob[] }) {
 
   if (!jobs.length)
     return (
-      <div className="rounded-2xl border border-dashed border-line p-10 text-center">
-        <p className="font-display text-xl font-semibold">No jobs from verified organisations yet</p>
-        <p className="mt-2 text-sm text-muted">Academies and schools are joining now. Meanwhile, see the government vacancies below.</p>
+      <div className="rounded-2xl border border-dashed border-line p-6 text-center">
+        <p className="font-semibold">No jobs from verified academies or clubs yet</p>
+        <p className="mt-1 text-sm text-muted">Organisations are joining now. Run an academy or club? Post a job free.</p>
       </div>
     );
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
+      <div className={`flex flex-wrap gap-2 ${compact ? "hidden" : ""}`}>
         <select aria-label="Sport" value={sport} onChange={(e) => setSport(e.target.value)} className={sel}>
           <option value="">All sports</option>
           {sports.map((s) => (
@@ -46,7 +46,7 @@ export function JobsBrowser({ jobs }: { jobs: OpenJob[] }) {
           ))}
         </select>
       </div>
-      <p className="mt-4 text-sm text-muted" aria-live="polite">
+      <p className={`mt-4 text-sm text-muted ${compact ? "hidden" : ""}`} aria-live="polite">
         {shown.length} job{shown.length === 1 ? "" : "s"}
       </p>
       <ul className="mt-3 grid gap-3 md:grid-cols-2">

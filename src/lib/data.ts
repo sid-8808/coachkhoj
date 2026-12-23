@@ -407,6 +407,8 @@ export async function getPublicJob(id: string) {
 
 export type GovVacancy = {
   id: string;
+  kind: "government" | "school";
+  rolling: boolean;
   title: string;
   body: string;
   location: string | null;

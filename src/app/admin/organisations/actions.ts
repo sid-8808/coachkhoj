@@ -50,6 +50,8 @@ export async function addVacancy(fd: FormData) {
   if (!apply_url || !closes_on || !title || !body) return;
   const posts = Number(fd.get("posts"));
   await sb.from("gov_vacancies").insert({
+    kind: fd.get("kind") === "school" ? "school" : "government",
+    rolling: fd.get("rolling") === "on",
     title,
     body,
     location: txt(fd, "location", 120),
