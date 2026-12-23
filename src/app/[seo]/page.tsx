@@ -80,7 +80,7 @@ export default async function SeoLanding({ params }: PageProps<"/[seo]">) {
     ? [
         {
           q: "Which games do esports coaches on CoachKhoj teach?",
-          a: `Recognised competitive titles only: ${titles.filter((t) => t.slug !== "pubg-mobile").map((t) => t.name).join(", ")}. These are the Asian Games medal titles plus BGMI. We don't list coaches for betting, fantasy or other real-money games, which are banned in India.`,
+          a: `Recognised competitive titles only: ${titles.filter((t) => t.slug !== "pubg-mobile").map((t) => t.name).join(", ")}. These are the Asian Games medal titles, BGMI, and the PC titles India fields national teams in at the Esports Nations Cup. We don't list coaches for betting, fantasy or other real-money games, which are banned in India.`,
         },
         {
           q: "Is esports a recognised sport in India?",
