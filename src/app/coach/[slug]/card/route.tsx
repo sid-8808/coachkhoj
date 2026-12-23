@@ -31,7 +31,9 @@ export async function GET(req: Request, ctx: RouteContext<"/coach/[slug]/card">)
   const W = 1080;
   const H = story ? 1920 : 1080;
 
-  const url = absoluteUrl(`/coach/${c.slug}`);
+  // Point the QR at the host serving this card, so it works before and after the coachkhoj.com switch.
+  const origin = new URL(req.url).origin;
+  const url = /localhost|127\.0\.0\.1/.test(origin) ? absoluteUrl(`/coach/${c.slug}`) : `${origin}/coach/${c.slug}`;
   const [qr, photo, orgs] = await Promise.all([
     QRCode.toDataURL(url, { margin: 1, width: story ? 360 : 260, color: { dark: INK, light: "#FFFFFF" } }),
     photoData(c.photo_url),
