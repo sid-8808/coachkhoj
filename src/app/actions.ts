@@ -85,6 +85,14 @@ export async function sendEnquiry(_prev: FormState, fd: FormData): Promise<FormS
     );
   });
 
+  if (fd.get("held") === "1") {
+    return {
+      ok: true,
+      message:
+        "Message saved. This coach hasn't joined the new CoachKhoj yet, so we'll hold it for up to 90 days. If they claim their profile, they'll see it and can reply to you. Meanwhile, try the other coaches listed below.",
+    };
+  }
+
   return {
     ok: true,
     message: who.user

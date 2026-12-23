@@ -13,6 +13,10 @@ export const metadata: Metadata = {
 const DATA: [string, string, string, string][] = [
   ["Coach sign-in", "Email address, or mobile number if you sign in by SMS", "To sign you in and send enquiry alerts", "Until you delete your account"],
   ["Parent / athlete account", "Coaches you save, and a link from enquiries you send while signed in to your account", "To show your saved coaches and enquiries, and to let only real enquirers review coaches", "Until you delete your account; enquiries as above"],
+  ["Messages to coaches who haven\u2019t joined yet", "Your name, email, phone and message, sent from a profile its coach hasn\u2019t claimed", "To pass your message on if the coach claims their profile", "90 days, then deleted if the coach hasn\u2019t claimed"],
+  ["Profile view counts", "A daily count of views per coach profile. Nothing about who viewed it", "To show coaches how often their profile is seen", "About 13 months"],
+  ["Organisation pages", "Organisation details you publish; plus the representative\u2019s name, role, official email, phone and proof document (never public)", "To verify the organisation and show its page", "Until the page is deleted; rejected applications after 12 months"],
+  ["Job applications", "The coach profile, message and contact details a coach chooses to share with an organisation", "So the organisation can contact the coach about that job", "12 months"],
   ["Reviews you write", "Star rating, review text and the display name you choose (shown publicly once approved)", "To help other families choose a coach", "Until you or we delete the review, or you delete your account"],
   ["Coach contacts you view", "Which coaches\u2019 phone or email you opened, and when", "To stop bots copying coach contacts (a daily limit per account)", "30 days, then deleted"],
   ["Sign-in with Google, Apple or Facebook", "Your name and email address from that account (nothing else, and we never post for you)", "To sign you in", "Until you delete your account"],

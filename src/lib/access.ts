@@ -5,7 +5,7 @@ import { userClient } from "@/lib/supabase/clients";
 export type Role = "visitor" | "coach" | "editor" | "moderator" | "admin";
 export type Module =
   | "coach_dashboard" | "visitor_saved" | "visitor_enquiries" | "visitor_reviews"
-  | "content" | "courses" | "national" | "coaches" | "featured" | "proofs" | "reviews" | "inbox" | "settings" | "roles";
+  | "content" | "courses" | "national" | "coaches" | "featured" | "proofs" | "reviews" | "jobs" | "inbox" | "settings" | "roles";
 
 /** Admin console modules, in menu order. */
 export const ADMIN_MODULES: { module: Module; href: string; label: string; hint: string }[] = [
@@ -16,6 +16,7 @@ export const ADMIN_MODULES: { module: Module; href: string; label: string; hint:
   { module: "featured", href: "/admin/featured", label: "Coach of the Day", hint: "Schedule featured coaches" },
   { module: "proofs", href: "/admin/proofs", label: "Certificates", hint: "Approve course certificates" },
   { module: "reviews", href: "/admin/reviews", label: "Reviews", hint: "Approve or reject coach reviews" },
+  { module: "jobs", href: "/admin/organisations", label: "Organisations & jobs", hint: "Verify organisations and approve job posts" },
   { module: "inbox", href: "/admin/inbox", label: "Inbox", hint: "Contact messages, nominations, removal requests" },
   { module: "settings", href: "/admin/settings", label: "Site settings", hint: "Home page text and notice bar" },
   { module: "roles", href: "/admin/roles", label: "Roles & access", hint: "Who can use which part of the site" },

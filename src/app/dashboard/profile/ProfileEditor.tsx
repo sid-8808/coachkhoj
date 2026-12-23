@@ -8,6 +8,7 @@ import { inputCls } from "@/components/Forms";
 import { VISIBILITY_LABELS, type Visibility } from "@/lib/consent";
 import { browserClient } from "@/lib/supabase/browser";
 import { EsportsFields } from "./EsportsFields";
+import { LANGS, saveLang, translator, type Lang } from "@/lib/i18n-profile";
 
 type CoachRow = {
   esports_titles?: string[];
@@ -62,6 +63,7 @@ export function ProfileEditor({
   cities,
   needsBaseConsent,
   esportsTitles = [],
+  initialLang = "en",
 }: {
   userId: string;
   coach: CoachRow;
@@ -70,7 +72,14 @@ export function ProfileEditor({
   sports: { id: number; name: string; esports?: boolean }[];
   cities: { id: number; name: string; state: string | null }[];
   esportsTitles?: { slug: string; name: string }[];
+  initialLang?: Lang;
 }) {
+  const [lang, setLang] = useState<Lang>(initialLang);
+  const t = translator(lang);
+  const pickLang = (l: Lang) => {
+    setLang(l);
+    saveLang(l);
+  };
   const [state, action, pending] = useActionState(saveProfile, null);
   const [photo, setPhoto] = useState(coach?.photo_url ?? "");
   const [uploading, setUploading] = useState(false);
@@ -134,38 +143,53 @@ export function ProfileEditor({
   return (
     <form ref={formRef} action={action} onInput={refresh} onChange={refresh} className="grid gap-10 lg:grid-cols-[1fr_340px]">
       <div className="grid gap-8">
-        <nav aria-label="Profile sections" className="sticky top-16 z-10 -mx-1 flex gap-1 overflow-x-auto bg-white/90 py-2 text-sm backdrop-blur">
+        <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label={t("Form language")}>
+          <span className="text-muted">{t("Form language")}:</span>
+          {LANGS.map(([l, label]) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              aria-pressed={lang === l}
+              onClick={() => pickLang(l)}
+              className={`rounded-full border px-3 py-1 font-semibold ${lang === l ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <nav aria-label={t("Profile sections")} className="sticky top-16 z-10 -mx-1 flex gap-1 overflow-x-auto bg-white/90 py-2 text-sm backdrop-blur">
           {[
-            ["#basics", "Basics"],
-            ["#where", "Where & how"],
-            ["#record", "Record"],
-            ["#contact", "Links & contact"],
+            ["#basics", t("Basics")],
+            ["#where", t("Where & how")],
+            ["#record", t("Record")],
+            ["#contact", t("Links & contact")],
           ].map(([h, l]) => (
             <a key={h} href={h} className="shrink-0 rounded-full border border-line px-3 py-1.5 font-medium hover:border-ink">
               {l}
             </a>
           ))}
         </nav>
-        <Group id="basics" title="Basics">
+        <Group id="basics" title={t("Basics")}>
           <div className="flex items-center gap-5">
             <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-2xl bg-surface text-xs text-muted">
               {photo ? <Image src={photo} alt="Your photo" width={96} height={96} className="h-24 w-24 object-cover" /> : "No photo"}
             </div>
             <label className="text-sm">
-              <span className="mb-1 block font-medium">Profile photo</span>
+              <span className="mb-1 block font-medium">{t("Profile photo")}</span>
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={onPhoto} className="text-sm" />
               <span className="mt-1 block text-xs text-muted">{uploading ? "Uploading…" : uploadErr || "A clear photo of you coaching works best. Max 2 MB."}</span>
             </label>
             <input type="hidden" name="photo_url" value={photo} />
           </div>
           <Row>
-            <F label="Full name *">
+            <F label={t("Full name *")}>
               <input name="full_name" required maxLength={120} defaultValue={coach?.full_name ?? ""} className={inputCls} />
             </F>
-            <F label="Main sport *">
+            <F label={t("Main sport *")}>
               <select name="sport_id" required defaultValue={coach?.sport_id ?? ""} className={inputCls}>
-                <option value="">Choose…</option>
-                <optgroup label="Olympic sports">
+                <option value="">{t("Choose…")}</option>
+                <optgroup label={t("Olympic sports")}>
                   {sports
                     .filter((s) => !s.esports)
                     .map((s) => (
@@ -174,7 +198,7 @@ export function ProfileEditor({
                       </option>
                     ))}
                 </optgroup>
-                <optgroup label="Esports">
+                <optgroup label={t("Esports")}>
                   {sports
                     .filter((s) => s.esports)
                     .map((s) => (
@@ -186,19 +210,19 @@ export function ProfileEditor({
               </select>
             </F>
           </Row>
-          <F label="Headline" hint="One line parents will see first, e.g. “BWF Level 2 coach training juniors for state events”.">
+          <F label={t("Headline")} hint={t("One line parents will see first, e.g. “BWF Level 2 coach training juniors for state events”.")}>
             <input name="headline" maxLength={160} defaultValue={coach?.headline ?? ""} className={inputCls} />
           </F>
-          <F label="About you">
+          <F label={t("About you")}>
             <textarea name="bio" rows={6} maxLength={5000} defaultValue={coach?.bio ?? ""} className={inputCls} />
           </F>
         </Group>
 
-        <Group id="where" title="Where and how you coach">
+        <Group id="where" title={t("Where and how you coach")}>
           <Row>
-            <F label="City">
+            <F label={t("City")}>
               <select name="city_id" defaultValue={coach?.city_id ?? ""} className={inputCls}>
-                <option value="">Choose…</option>
+                <option value="">{t("Choose…")}</option>
                 {cities.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -207,15 +231,15 @@ export function ProfileEditor({
                 ))}
               </select>
             </F>
-            <F label="Area / ground">
-              <input name="area" maxLength={120} defaultValue={coach?.area ?? ""} placeholder="e.g. Andheri West" className={inputCls} />
+            <F label={t("Area / ground")}>
+              <input name="area" maxLength={120} defaultValue={coach?.area ?? ""} placeholder={t("e.g. Andheri West")} className={inputCls} />
             </F>
           </Row>
           <Row>
-            <F label="Years coaching">
+            <F label={t("Years coaching")}>
               <input name="years_experience" type="number" min={0} max={70} defaultValue={coach?.years_experience ?? ""} className={inputCls} />
             </F>
-            <F label="Languages" hint="Comma separated">
+            <F label={t("Languages")} hint={t("Comma separated")}>
               <input name="languages" defaultValue={coach?.languages.join(", ") ?? ""} placeholder="Hindi, English" className={inputCls} />
             </F>
           </Row>
@@ -228,27 +252,27 @@ export function ProfileEditor({
               hours={coach?.hours_coached ?? null}
             />
           )}
-          <Checks name="training_modes" label="Formats" options={MODES} selected={coach?.training_modes ?? []} />
-          <Checks name="age_groups" label="Who you coach" options={AGES} selected={coach?.age_groups ?? []} />
+          <Checks name="training_modes" label={t("Formats")} options={MODES.map(([v, l]) => [v, t(l)])} selected={coach?.training_modes ?? []} />
+          <Checks name="age_groups" label={t("Who you coach")} options={AGES.map(([v, l]) => [v, t(l)])} selected={coach?.age_groups ?? []} />
           <div className="grid gap-3 sm:grid-cols-3">
-            <F label="Fee from (₹)">
+            <F label={t("Fee from (₹)")}>
               <input name="fee_min" type="number" min={0} defaultValue={coach?.fee_min ?? ""} className={inputCls} />
             </F>
-            <F label="Fee up to (₹)">
+            <F label={t("Fee up to (₹)")}>
               <input name="fee_max" type="number" min={0} defaultValue={coach?.fee_max ?? ""} className={inputCls} />
             </F>
-            <F label="Per">
+            <F label={t("Per")}>
               <select name="fee_unit" defaultValue={coach?.fee_unit ?? "month"} className={inputCls}>
-                <option value="month">Month</option>
-                <option value="session">Session</option>
-                <option value="hour">Hour</option>
+                <option value="month">{t("Month")}</option>
+                <option value="session">{t("Session")}</option>
+                <option value="hour">{t("Hour")}</option>
               </select>
             </F>
           </div>
         </Group>
 
-        <Group id="record" title="Record">
-          <F label="Academies and clubs where you coach" hint="One per line: academy | city | area | your role | website (optional). List every place you coach.">
+        <Group id="record" title={t("Record")}>
+          <F label={t("Academies and clubs where you coach")} hint={t("One per line: academy | city | area | your role | website (optional). List every place you coach.")}>
             <textarea
               name="academies"
               rows={3}
@@ -257,10 +281,10 @@ export function ProfileEditor({
               className={`${inputCls} font-mono text-xs`}
             />
           </F>
-          <F label="Playing career" hint="One or two lines, e.g. 'Played Ranji Trophy for Maharashtra'">
+          <F label={t("Playing career")} hint={t("One or two lines, e.g. 'Played Ranji Trophy for Maharashtra'")}>
             <input name="playing_career" maxLength={300} defaultValue={coach?.playing_career ?? ""} className={inputCls} />
           </F>
-          <F label="Achievements" hint="One per line: year | achievement | public link (optional)">
+          <F label={t("Achievements")} hint={t("One per line: year | achievement | public link (optional)")}>
             <textarea
               name="achievements"
               rows={5}
@@ -269,7 +293,7 @@ export function ProfileEditor({
               className={`${inputCls} font-mono text-xs`}
             />
           </F>
-          <F label="Certifications" hint="One per line: certificate | issuer | year">
+          <F label={t("Certifications")} hint={t("One per line: certificate | issuer | year")}>
             <textarea
               name="certifications"
               rows={4}
@@ -280,9 +304,9 @@ export function ProfileEditor({
           </F>
         </Group>
 
-        <Group id="contact" title="Links and contact">
+        <Group id="contact" title={t("Links and contact")}>
           <Row>
-            <F label="Website">
+            <F label={t("Website")}>
               <input name="website_url" defaultValue={coach?.website_url ?? ""} className={inputCls} />
             </F>
             <F label="Instagram">
@@ -298,18 +322,16 @@ export function ProfileEditor({
             </F>
           </Row>
           <div className="rounded-2xl bg-gold-soft/60 p-4 text-sm">
-            <p className="font-semibold">Sharing your contact details is your choice</p>
+            <p className="font-semibold">{t("Sharing your contact details is your choice")}</p>
             <p className="mt-1 text-ink/80">
-              Your email and phone are private by default. Parents can always reach you through the enquiry form without
-              seeing them. Choose for each one whether to share it. You can change or withdraw this at any time, and we record
-              each choice with the date.
+              {t("Your email and phone are private by default. Parents can always reach you through the enquiry form without seeing them. Choose for each one whether to share it. You can change or withdraw this at any time, and we record each choice with the date.")}
             </p>
           </div>
           <Row>
-            <F label="Email" hint="We send enquiry alerts here.">
+            <F label={t("Email")} hint={t("We send enquiry alerts here.")}>
               <input name="contact_email" type="email" defaultValue={contact.email} className={inputCls} />
             </F>
-            <F label="Share my email">
+            <F label={t("Share my email")}>
               <select name="email_visibility" defaultValue={contact.emailVisibility} className={inputCls}>
                 {(Object.keys(VISIBILITY_LABELS) as Visibility[]).map((v) => (
                   <option key={v} value={v}>
@@ -320,10 +342,10 @@ export function ProfileEditor({
             </F>
           </Row>
           <Row>
-            <F label="Phone">
+            <F label={t("Phone")}>
               <input name="contact_phone" type="tel" maxLength={20} defaultValue={contact.phone} className={inputCls} />
             </F>
-            <F label="Share my phone">
+            <F label={t("Share my phone")}>
               <select name="phone_visibility" defaultValue={contact.phoneVisibility} className={inputCls}>
                 {(Object.keys(VISIBILITY_LABELS) as Visibility[]).map((v) => (
                   <option key={v} value={v}>
@@ -342,7 +364,7 @@ export function ProfileEditor({
 
       <aside className="grid gap-4 lg:sticky lg:top-24 lg:self-start">
         <div className="rounded-3xl border border-line p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Live preview: how parents see you in search</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("Live preview: how parents see you in search")}</p>
           <div className="mx-auto mt-4 max-w-[220px] overflow-hidden rounded-2xl border border-line bg-white">
             <div className="relative grid aspect-square place-items-center bg-surface">
               {photo ? (
@@ -380,7 +402,7 @@ export function ProfileEditor({
             return (
               <div className="mt-4 border-t border-line pt-4">
                 <p className="flex justify-between text-sm">
-                  <span className="font-semibold">Profile strength</span>
+                  <span className="font-semibold">{t("Profile strength")}</span>
                   <span>{pct}%</span>
                 </p>
                 <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface">
@@ -397,12 +419,12 @@ export function ProfileEditor({
           </p>
           <label className="flex gap-2 text-sm">
             <input type="checkbox" name="featured_opt_in" defaultChecked={coach?.featured_opt_in ?? true} className="mt-0.5" />
-            Feature me as Coach of the Day
+            {t("Feature me as Coach of the Day")}
           </label>
           {needsBaseConsent && (
             <div className="grid gap-2 rounded-xl border border-line bg-white p-3">
               <label className="flex gap-2 text-sm">
-                <input type="checkbox" name="age_18_plus" required className="mt-0.5" />I am 18 or older.
+                <input type="checkbox" name="age_18_plus" required className="mt-0.5" />{t("I am 18 or older.")}
               </label>
               <label className="flex gap-2 text-sm">
                 <input type="checkbox" name="terms_privacy" required className="mt-0.5" />
@@ -417,7 +439,7 @@ export function ProfileEditor({
           {!published && (
             <label className="flex gap-2 text-sm">
               <input type="checkbox" name="consent" className="mt-0.5" />
-              These details are accurate and I agree to publish them on CoachKhoj.
+              {t("These details are accurate and I agree to publish them on CoachKhoj.")}
             </label>
           )}
           {state && (
@@ -426,15 +448,15 @@ export function ProfileEditor({
             </p>
           )}
           <button name="intent" value="save" disabled={pending || uploading} className="rounded-xl border border-line bg-white px-5 py-3 text-sm font-semibold hover:border-ink disabled:opacity-60">
-            {pending ? "Saving…" : "Save"}
+            {pending ? t("Saving…") : t("Save")}
           </button>
           {published ? (
             <button name="intent" value="unpublish" disabled={pending} className="text-sm text-muted underline">
-              Unpublish (hide from public)
+              {t("Unpublish (hide from public)")}
             </button>
           ) : (
             <button name="intent" value="publish" disabled={pending || uploading} className="rounded-xl bg-gold px-5 py-3 text-sm font-semibold hover:bg-gold-deep disabled:opacity-60">
-              Publish my profile
+              {t("Publish my profile")}
             </button>
           )}
         </div>

@@ -1,10 +1,12 @@
 /** Bump when the privacy notice changes materially; stored with every consent record. */
-export const NOTICE_VERSION = "2026-12-17";
+export const NOTICE_VERSION = "2026-12-24";
 
 /** What changed in the current notice. Shown to signed-in users until they acknowledge it. */
 export const NOTICE_CHANGES = [
-  "CoachKhoj is now run by Kridati Sports Foundation (a Section 8 non-profit company), which is the Data Fiduciary for your data.",
-  "Nothing else about how we collect, use or share your data has changed. Your contact-sharing choices stay exactly as you set them.",
+  "Parents can now leave a message for coaches who haven't claimed their profile yet. We hold it for 90 days, then delete it.",
+  "We count how many times each coach profile is viewed (a daily number only, nothing about who viewed it).",
+  "Academies, schools and clubs can create verified pages and post coaching jobs. Verification details stay private; job applications are kept 12 months.",
+  "Coach phone numbers and emails are now shown only to signed-in visitors, and we log which contacts each account opens for 30 days to stop copying.",
 ];
 
 export type Visibility = "hidden" | "after_enquiry" | "public";

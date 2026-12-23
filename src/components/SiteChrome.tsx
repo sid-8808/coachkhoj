@@ -11,7 +11,7 @@ const NAV = [
   { href: "/coaches", label: "Find a coach" },
   { href: "/esports-coaches", label: "Esports" },
   { href: "/coach-stories", label: "Coach stories" },
-  { href: "/national-coaches", label: "National coaches" },
+  { href: "/jobs", label: "Coaching jobs" },
   { href: "/for-coaches", label: "For coaches" },
   { href: "/learn", label: "Learn" },
   { href: "/blog", label: "Guides" },
@@ -92,6 +92,7 @@ export async function Footer() {
             ["/coach-of-the-day", "Coach of the Day"],
             ["/coach-stories", "Coach stories"],
             ["/national-coaches", "National coaches"],
+            ["/organisations", "Academies & clubs"],
             ["/learn", "Free courses for coaches"],
             ["/nominate", "Nominate a coach"],
           ]}
@@ -102,6 +103,8 @@ export async function Footer() {
             ["/for-coaches", "Why join"],
             ["/login?next=/dashboard", "Create free profile"],
             ["/dashboard", "Dashboard"],
+            ["/jobs", "Coaching jobs"],
+            ["/org/new", "For academies & schools"],
             ["/learn", "Free courses"],
             ["/blog", "Guides"],
           ]}

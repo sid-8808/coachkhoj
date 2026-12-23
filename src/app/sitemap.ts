@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
-import { getAllPublishedCoachSlugs, getPosts, getSportCityCounts, getSports } from "@/lib/data";
+import { getAllPublishedCoachSlugs, getOpenJobs, getPosts, getSportCityCounts, getSports, getVerifiedOrgs } from "@/lib/data";
 import { SITE, absoluteUrl, seoSlug } from "@/lib/site";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [sports, counts, coaches, posts] = await Promise.all([getSports(), getSportCityCounts(), getAllPublishedCoachSlugs(), getPosts(1000)]);
+  const [sports, counts, coaches, posts, orgs, jobs] = await Promise.all([getSports(), getSportCityCounts(), getAllPublishedCoachSlugs(), getPosts(1000), getVerifiedOrgs(), getOpenJobs()]);
   const now = new Date();
 
-  const staticPages = ["/", "/coaches", "/coach-of-the-day", "/for-coaches", "/blog", "/coach-stories", "/national-coaches", "/learn", "/about", "/nominate", "/contact", "/privacy", "/terms", "/content-policy", "/security"].map((p) => ({
+  const staticPages = ["/", "/coaches", "/coach-of-the-day", "/for-coaches", "/blog", "/coach-stories", "/national-coaches", "/jobs", "/organisations", "/learn", "/about", "/nominate", "/contact", "/privacy", "/terms", "/content-policy", "/security"].map((p) => ({
     url: absoluteUrl(p),
     lastModified: now,
     changeFrequency: (p === "/" || p === "/coach-of-the-day" ? "daily" : "weekly") as "daily" | "weekly",
@@ -27,6 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((c) => c.coaches >= SITE.minCoachesToIndex && c.sport_slug !== "esports")
       .map((c) => ({ url: absoluteUrl(`/${seoSlug(c.sport_slug, c.city_slug)}`), changeFrequency: "weekly" as const, priority: 0.8 })),
     ...coaches.filter((c) => c.indexable !== false).map((c) => ({ url: absoluteUrl(`/coach/${c.slug}`), lastModified: new Date(c.updated_at), changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...orgs.map((o) => ({ url: absoluteUrl(`/org/${o.slug}`), lastModified: new Date(o.updated_at), changeFrequency: "weekly" as const, priority: 0.6 })),
+    ...jobs.map((j) => ({ url: absoluteUrl(`/jobs/${j.id}`), lastModified: new Date(j.created_at), changeFrequency: "daily" as const, priority: 0.6 })),
     ...posts.map((p) => ({ url: absoluteUrl(`/${p.kind === "story" ? "coach-stories" : "blog"}/${p.slug}`), lastModified: new Date(p.updated_at), changeFrequency: "monthly" as const, priority: 0.5 })),
   ];
 }

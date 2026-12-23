@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShareProfile } from "./ShareProfile";
+import { ShareCards } from "./ShareCards";
 import { LearningBadge } from "@/components/LearningBadge";
 import { ButtonLink } from "@/components/ui";
 import { type BadgeTier, currentTier, nextStep, tierInfo } from "@/lib/badges";
@@ -28,13 +29,16 @@ export default async function Overview() {
 
   if (!coach) return <Welcome />;
 
-  const [{ data: enquiries }, { count: total }, { data: priv }, { data: resources }, { data: completions }] = await Promise.all([
+  const [{ data: enquiries }, { count: total }, { data: priv }, { data: resources }, { data: completions }, { data: viewRows }] = await Promise.all([
     sb.from("enquiries").select("id,name,message,status,created_at").eq("coach_id", coach.id).order("created_at", { ascending: false }).limit(4),
     sb.from("enquiries").select("id", { count: "exact", head: true }).eq("coach_id", coach.id),
     sb.from("coach_private").select("email_visibility,phone_visibility,contact_phone").eq("coach_id", coach.id).maybeSingle(),
     sb.from("learning_resources").select("id,topic").eq("active", true),
     sb.from("course_completions").select("resource_id,status"),
+    sb.rpc("my_profile_views"),
   ]);
+  const views = ((viewRows as { day: string; views: number }[] | null) ?? []).map((r) => r.views);
+  const views30 = views.reduce((a, b) => a + b, 0);
   const recent = (enquiries ?? []) as Enquiry[];
   const fresh = recent.filter((e) => e.status === "new").length;
   const { count: newCount } = await sb.from("enquiries").select("id", { count: "exact", head: true }).eq("coach_id", coach.id).eq("status", "new");
@@ -83,6 +87,17 @@ export default async function Overview() {
       </div>
 
       {/* Stats */}
+      <section className="mb-4 flex flex-wrap items-end justify-between gap-4 rounded-3xl border border-line p-5">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Profile views, last 30 days</p>
+          <p className="mt-1 font-display text-4xl font-semibold">{views30}</p>
+          <p className="mt-1 text-sm text-muted">
+            {views30 > 0 ? "People found you on CoachKhoj. Share your profile to get more." : "Share your profile on WhatsApp to get your first views."}
+          </p>
+        </div>
+        <Spark values={views} />
+      </section>
+
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat href="/dashboard/enquiries?status=new" label="New enquiries" value={newCount ?? 0} accent={(newCount ?? 0) > 0} />
         <Stat href="/dashboard/enquiries" label="All enquiries" value={total ?? 0} />
@@ -94,6 +109,12 @@ export default async function Overview() {
           note={tier ? `${tierInfo(tier).label} badge` : pendingProofs ? `${pendingProofs} waiting for review` : "3 for a bronze badge"}
         />
       </div>
+
+      {live && (
+        <div className="mb-6">
+          <ShareCards slug={coach.slug} name={coach.full_name} />
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         {/* Next steps */}
@@ -241,5 +262,20 @@ function Step({ href, title, tip, strong }: { href: string; title: string; tip: 
         </span>
       </Link>
     </li>
+  );
+}
+
+function Spark({ values }: { values: number[] }) {
+  if (values.length < 2) return null;
+  const max = Math.max(1, ...values);
+  const w = 240;
+  const h = 48;
+  const step = w / (values.length - 1);
+  const pts = values.map((v, i) => `${(i * step).toFixed(1)},${(h - (v / max) * (h - 4) - 2).toFixed(1)}`).join(" ");
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Daily profile views over the last 30 days" className="max-w-full">
+      <polyline points={`0,${h} ${pts} ${w},${h}`} fill="#fff6d6" stroke="none" />
+      <polyline points={pts} fill="none" stroke="#c99600" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
   );
 }

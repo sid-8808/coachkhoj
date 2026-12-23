@@ -1,14 +1,16 @@
+import Image from "next/image";
 import { specialtyLabel } from "@/lib/esports";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactReveal } from "./ContactReveal";
+import { ViewPing } from "@/components/ViewPing";
 import { SaveCoach } from "./SaveCoach";
 import { notFound } from "next/navigation";
 import { EnquiryForm } from "@/components/PublicForms";
 import { LearningBadge } from "@/components/LearningBadge";
 import { tierInfo } from "@/lib/badges";
 import { Avatar, Breadcrumbs, CoachTile, Container, JsonLd, VerifiedBadge } from "@/components/ui";
-import { type Coach, getCoach, getCoachLearning, getApprovedReviews, getEsportsTitles, getContactAvailability, getSports, isEsports, searchCoaches } from "@/lib/data";
+import { type Coach, getCoach, getCoachLearning, getApprovedReviews, getEsportsTitles, getClaimStats, getCoachOrgs, getContactAvailability, getSports, isEsports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 import { isIndexableProfile, profileStrength } from "@/lib/profile";
 
@@ -71,11 +73,13 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
   const [c, sports] = await Promise.all([getCoach(slug), getSports()]);
   if (!c || !c.sport) notFound();
   const esports = isEsports(c.sport);
-  const [publicContact, courses, nearby, titleList] = await Promise.all([
+  const [publicContact, courses, nearby, titleList, orgs, claimStats] = await Promise.all([
     getContactAvailability(c.id),
     getCoachLearning(c.id),
     searchCoaches({ sport: c.sport.slug, city: esports ? undefined : c.city?.slug, limit: 6 }),
     esports ? getEsportsTitles() : Promise.resolve([]),
+    getCoachOrgs(c.id),
+    c.claimed ? Promise.resolve({ views: 0, waiting: 0 }) : getClaimStats(c.id),
   ]);
   const more = nearby.coaches.filter((x) => x.id !== c.id).slice(0, 5);
   const reviews = await getApprovedReviews(c.id);
@@ -94,6 +98,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
 
   return (
     <Container className="py-10">
+      <ViewPing coachId={c.id} />
       <JsonLd
         data={[
           {
@@ -141,8 +146,22 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
       {unclaimed && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-5 py-4 text-sm">
           <p>
-            <strong>Migrated from the original CoachKhoj.</strong> This coach listed themselves on CoachKhoj before our new site
-            launched. Is this you?
+            <strong>Is this you, {c.full_name.split(" ")[0]}?</strong>{" "}
+            {claimStats.waiting > 0 || claimStats.views > 0 ? (
+              <>
+                {claimStats.waiting > 0 && (
+                  <span className="font-semibold text-brand-red">
+                    {claimStats.waiting} parent{claimStats.waiting === 1 ? "" : "s"} left you a message.{" "}
+                  </span>
+                )}
+                {claimStats.views > 0 && (
+                  <>Your profile was viewed {claimStats.views} time{claimStats.views === 1 ? "" : "s"} in the last 30 days. </>
+                )}
+                Claim it free to reply and keep it up to date.
+              </>
+            ) : (
+              <>This profile came from the original CoachKhoj. Claim it free to receive enquiries and keep it up to date.</>
+            )}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:flex">
             <Link href={`/contact?claim=${c.slug}`} className="whitespace-nowrap rounded-xl bg-gold px-4 py-2.5 text-center font-semibold hover:bg-gold-deep">
@@ -218,6 +237,24 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
           {c.bio && (
             <Section title="About">
               <div className="space-y-3 whitespace-pre-line text-ink/85">{c.bio}</div>
+            </Section>
+          )}
+
+          {orgs.length > 0 && (
+            <Section title="On CoachKhoj with">
+              <ul className="flex flex-wrap gap-2">
+                {orgs.map((o) => (
+                  <li key={o.slug}>
+                    <Link href={`/org/${o.slug}`} className="flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold hover:border-ink">
+                      <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-surface text-xs">
+                        {o.logo_url ? <Image src={o.logo_url} alt="" width={28} height={28} className="h-7 w-7 object-cover" /> : o.name[0]}
+                      </span>
+                      {o.name}
+                      {o.role ? <span className="font-normal text-muted">· {o.role}</span> : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </Section>
           )}
 
@@ -409,8 +446,8 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
             <h2 className="font-display text-2xl font-semibold">Contact {c.full_name.split(" ")[0]}</h2>
             {unclaimed ? (
               <p className="mt-2 text-sm text-muted">
-                {c.full_name.split(" ")[0]} hasn&apos;t claimed this profile on the new CoachKhoj yet, so we can&apos;t pass messages
-                on. If you know them, ask them to claim it. It&apos;s free.
+                {c.full_name.split(" ")[0]} hasn&apos;t joined the new CoachKhoj yet. Leave a message and we&apos;ll hold it for 90
+                days: if they claim their profile, they&apos;ll see it and can reply. If you know them, tell them.
               </p>
             ) : null}
             {unclaimed ? (
@@ -440,7 +477,13 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
                 <p className="mt-2 text-xs text-muted">Shared by the coach with signed-in visitors. Or send an enquiry below.</p>
               </div>
             )}
-            {!unclaimed && <EnquiryForm coachId={c.id} coachName={c.full_name} />}
+            {unclaimed ? (
+              <div className="mt-5">
+                <EnquiryForm coachId={c.id} coachName={c.full_name} held />
+              </div>
+            ) : (
+              <EnquiryForm coachId={c.id} coachName={c.full_name} />
+            )}
           </div>
           <p className="mt-4 text-center text-xs text-muted">
             {c.full_name} is an independent coach. {SITE.name} is a free listing portal: we don&apos;t run, book or charge for their

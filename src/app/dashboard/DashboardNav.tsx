@@ -7,6 +7,7 @@ const ITEMS = [
   ["/dashboard", "Overview"],
   ["/dashboard/profile", "Edit profile"],
   ["/dashboard/enquiries", "Enquiries"],
+  ["/dashboard/jobs", "Jobs & academies"],
   ["/dashboard/learning", "My learning"],
   ["/dashboard/settings", "Privacy & account"],
 ] as const;

@@ -359,3 +359,48 @@ export async function getEsportsCoaches(): Promise<import("@/lib/esports").Espor
   if (error || !Array.isArray(data)) return [];
   return data as import("@/lib/esports").EsportsCoach[];
 }
+
+/** Counts shown on an unclaimed profile to encourage the coach to claim it. */
+export async function getClaimStats(coachId: string): Promise<{ views: number; waiting: number }> {
+  const db = publicClient();
+  if (!db) return { views: 0, waiting: 0 };
+  const { data } = await db.rpc("claim_prompt_stats", { p_coach: coachId });
+  const row = (data as { views_30d: number; waiting_enquiries: number }[] | null)?.[0];
+  return { views: row?.views_30d ?? 0, waiting: row?.waiting_enquiries ?? 0 };
+}
+
+export type OrgLink = { slug: string; name: string; logo_url: string | null; role: string | null };
+export async function getCoachOrgs(coachId: string): Promise<OrgLink[]> {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db.rpc("coach_orgs", { p_coach: coachId });
+  return (data as OrgLink[] | null) ?? [];
+}
+
+export async function getPublicOrg(slug: string): Promise<import("@/lib/orgs").PublicOrg | null> {
+  const db = publicClient();
+  if (!db) return null;
+  const { data } = await db.rpc("public_org", { p_slug: slug });
+  return (data as import("@/lib/orgs").PublicOrg | null) ?? null;
+}
+
+export async function getVerifiedOrgs() {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db.rpc("verified_orgs");
+  return (data as { id: string; slug: string; name: string; org_type: string; logo_url: string | null; city: string | null; coaches: number; open_jobs: number; updated_at: string }[] | null) ?? [];
+}
+
+export async function getOpenJobs(): Promise<import("@/lib/orgs").OpenJob[]> {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db.rpc("open_jobs");
+  return (data as import("@/lib/orgs").OpenJob[] | null) ?? [];
+}
+
+export async function getPublicJob(id: string) {
+  const db = publicClient();
+  if (!db || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await db.rpc("public_job", { p_id: id });
+  return (data as (Omit<import("@/lib/orgs").OpenJob, "org_slug" | "org_name" | "org_logo" | "org_type"> & { org: { slug: string; name: string; logo_url: string | null; org_type: string } }) | null) ?? null;
+}

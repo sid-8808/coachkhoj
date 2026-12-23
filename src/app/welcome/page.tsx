@@ -13,7 +13,7 @@ export default async function Welcome({ searchParams }: PageProps<"/welcome">) {
   const sp = await searchParams;
   const next = typeof sp.next === "string" ? sp.next : "";
   if (a.role) redirect(next.startsWith("/") && !next.startsWith("//") && next !== "/welcome" ? next : homeFor(a.role, a.modules));
-  const pick = sp.as === "coach" ? "coach" : sp.as === "visitor" ? "visitor" : null;
+  const pick = sp.as === "coach" ? "coach" : sp.as === "visitor" ? "visitor" : sp.as === "org" ? "org" : null;
 
   const options = [
     {
@@ -26,6 +26,11 @@ export default async function Welcome({ searchParams }: PageProps<"/welcome">) {
       title: "I'm a coach",
       points: ["Free public profile", "Enquiries straight to you", "Free courses and learning badges"],
     },
+    {
+      role: "org",
+      title: "I represent an academy, school or club",
+      points: ["Verified organisation page", "List the coaches who work with you", "Post coaching jobs, free"],
+    },
   ] as const;
 
   return (
@@ -33,7 +38,7 @@ export default async function Welcome({ searchParams }: PageProps<"/welcome">) {
       <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted">Welcome to CoachKhoj</p>
       <h1 className="mt-2 font-display text-4xl font-semibold">How will you use CoachKhoj?</h1>
       <p className="mt-2 text-muted">Pick one. Searching and contacting coaches stays free for everyone either way.</p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {options.map((o) => (
           <form key={o.role} action={chooseRole}>
             <input type="hidden" name="role" value={o.role} />

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ProfileEditor } from "./ProfileEditor";
 import { getCities, getEsportsTitles, getSports, isEsports } from "@/lib/data";
 import { type Visibility } from "@/lib/consent";
+import { cookies } from "next/headers";
 import { userClient } from "@/lib/supabase/clients";
 
 export const metadata = { title: "Edit profile" };
@@ -65,6 +66,7 @@ export default async function ProfilePage() {
         needsBaseConsent={!hasBaseConsent}
         sports={sports.map((s) => ({ id: s.id, name: s.name, esports: isEsports(s) }))}
         esportsTitles={titles.filter((t) => t.slug !== "pubg-mobile")}
+        initialLang={(["hi", "mr"].includes((await cookies()).get("ck_lang")?.value ?? "") ? (await cookies()).get("ck_lang")!.value : "en") as "en" | "hi" | "mr"}
         cities={cities.map((c) => ({ id: c.id, name: c.name, state: c.state }))}
       />
     </div>

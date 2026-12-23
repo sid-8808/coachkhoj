@@ -5,9 +5,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ActionForm, Check, Field, inputCls } from "@/components/Forms";
 
-export function EnquiryForm({ coachId, coachName }: { coachId: string; coachName: string }) {
+export function EnquiryForm({ coachId, coachName, held = false }: { coachId: string; coachName: string; held?: boolean }) {
+  const first = coachName.split(" ")[0];
   return (
-    <ActionForm action={sendEnquiry} submitLabel={`Send enquiry to ${coachName.split(" ")[0]}`} hidden={{ coach_id: coachId }}>
+    <ActionForm
+      action={sendEnquiry}
+      submitLabel={held ? `Leave a message for ${first}` : `Send enquiry to ${first}`}
+      hidden={{ coach_id: coachId, ...(held ? { held: "1" } : {}) }}
+    >
       <Field label="Your name" name="name" required maxLength={100} autoComplete="name" />
       <Field label="Email" name="email" type="email" required maxLength={200} autoComplete="email" />
       <div className="grid grid-cols-2 gap-3">
@@ -34,10 +39,16 @@ export function EnquiryForm({ coachId, coachName }: { coachId: string; coachName
       />
       <Check name="is_adult">I am 18 or older. If the athlete is under 18, I am their parent or guardian.</Check>
       <Check name="consent">
-        I agree to CoachKhoj sending my name, email, phone and message to this coach so they can reply. See our{" "}
-        <Link href="/privacy" className="underline" target="_blank">Privacy Policy</Link>.
+        {held
+          ? `I agree to CoachKhoj keeping my name, email, phone and message for up to 90 days and sharing them with ${first} if they claim this profile, so they can reply. `
+          : "I agree to CoachKhoj sending my name, email, phone and message to this coach so they can reply. "}
+        See our <Link href="/privacy" className="underline" target="_blank">Privacy Policy</Link>.
       </Check>
-      <p className="text-xs text-muted">We keep enquiries for 24 months, then delete them. Free, no commission.</p>
+      <p className="text-xs text-muted">
+        {held
+          ? "If the coach doesn't claim their profile within 90 days, we delete your message. Free, no commission."
+          : "We keep enquiries for 24 months, then delete them. Free, no commission."}
+      </p>
     </ActionForm>
   );
 }
