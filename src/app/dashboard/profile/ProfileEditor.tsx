@@ -14,6 +14,8 @@ type CoachRow = {
   esports_ranks?: Record<string, string>;
   esports_specialties?: string[];
   hours_coached?: number | null;
+  academies?: { name: string; city?: string | null; area?: string | null; role?: string | null; url?: string | null; source_url?: string | null }[];
+  playing_career?: string | null;
   id: string;
   full_name: string;
   headline: string | null;
@@ -125,6 +127,7 @@ export function ProfileEditor({
     setPreview(readForm(formRef.current, url));
   }
 
+  const academiesText = (coach?.academies ?? []).map((a) => [a.name, a.city ?? "", a.area ?? "", a.role ?? "", a.url ?? ""].join(" | ")).join("\n");
   const achievementsText = (coach?.achievements ?? []).map((a) => [a.year ?? "", a.title, a.source_url ?? ""].join(" | ")).join("\n");
   const certText = (coach?.certifications ?? []).map((c) => [c.title, c.issuer ?? "", c.year ?? ""].join(" | ")).join("\n");
 
@@ -245,6 +248,18 @@ export function ProfileEditor({
         </Group>
 
         <Group id="record" title="Record">
+          <F label="Academies and clubs where you coach" hint="One per line: academy | city | area | your role | website (optional). List every place you coach.">
+            <textarea
+              name="academies"
+              rows={3}
+              defaultValue={academiesText}
+              placeholder={"Shivaji Park Gymkhana | Mumbai | Dadar | Head coach | https://…\nSt. Xavier's School | Mumbai | Fort | Coach"}
+              className={`${inputCls} font-mono text-xs`}
+            />
+          </F>
+          <F label="Playing career" hint="One or two lines, e.g. 'Played Ranji Trophy for Maharashtra'">
+            <input name="playing_career" maxLength={300} defaultValue={coach?.playing_career ?? ""} className={inputCls} />
+          </F>
           <F label="Achievements" hint="One per line: year | achievement | public link (optional)">
             <textarea
               name="achievements"

@@ -77,7 +77,11 @@ export type Coach = {
   esports_ranks?: Record<string, string>;
   esports_specialties?: string[];
   hours_coached?: number | null;
+  academies?: Academy[];
+  playing_career?: string | null;
 };
+
+export type Academy = { name: string; city?: string | null; area?: string | null; role?: string | null; url?: string | null; source_url?: string | null };
 
 export type Post = {
   slug: string;

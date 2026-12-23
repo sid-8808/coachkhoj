@@ -64,6 +64,16 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
   const achievements = lines(fd, "achievements").map(([year, title, source_url]) =>
     title ? { year: year || undefined, title, source_url: source_url?.startsWith("http") ? source_url : undefined } : { title: year },
   );
+  const academies = lines(fd, "academies")
+    .filter(([name]) => name)
+    .map(([name, city, area, role, url]) => ({
+      name: name.slice(0, 120),
+      city: city?.slice(0, 60) || null,
+      area: area?.slice(0, 80) || null,
+      role: role?.slice(0, 60) || null,
+      url: url?.startsWith("http") ? url.slice(0, 300) : null,
+    }))
+    .slice(0, 15);
   const certifications = lines(fd, "certifications").map(([title, issuer, year]) => ({ title, issuer: issuer || undefined, year: year || undefined }));
 
   const row = {
@@ -96,6 +106,8 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
     })(),
     age_groups: fd.getAll("age_groups").map(String).filter((m) => ["kids", "teens", "adults", "pro"].includes(m)),
     achievements: achievements.slice(0, 30),
+    academies,
+    playing_career: str(fd, "playing_career", 300) || null,
     certifications: certifications.slice(0, 20),
     photo_url: str(fd, "photo_url", 500) || null,
     website_url: url(fd, "website_url"),

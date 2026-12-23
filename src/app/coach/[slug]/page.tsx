@@ -221,6 +221,38 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
             </Section>
           )}
 
+          {(c.academies?.length ?? 0) > 0 && (
+            <Section title="Where they coach">
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {c.academies!.map((a, i) => (
+                  <li key={`${a.name}-${i}`} className="rounded-xl border border-line p-3 text-sm">
+                    <p className="font-semibold">
+                      {a.url ? (
+                        <a href={a.url} target="_blank" rel="nofollow ugc noopener" className="hover:underline">
+                          {a.name}
+                        </a>
+                      ) : (
+                        a.name
+                      )}
+                    </p>
+                    <p className="text-muted">{[a.role, a.area, a.city].filter(Boolean).join(" · ")}</p>
+                    {a.source_url && (
+                      <a href={a.source_url} target="_blank" rel="nofollow ugc noopener" className="text-xs text-muted underline">
+                        Source
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {c.playing_career && (
+            <Section title="Playing career">
+              <p className="text-ink/85">{c.playing_career}</p>
+            </Section>
+          )}
+
           {c.achievements.length > 0 && (
             <Section title="Achievements">
               <ol className="relative ml-1.5 border-l-2 border-line">
