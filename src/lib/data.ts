@@ -251,12 +251,13 @@ export const getAllPublishedCoachSlugs = async (): Promise<{ slug: string; updat
   return (data as { slug: string; updated_at: string; indexable?: boolean }[]) ?? [];
 };
 
-export async function getPublicContact(coachId: string): Promise<{ email: string | null; phone: string | null } | null> {
+/** Whether a coach shares a phone or email publicly. Never the values themselves. */
+export async function getContactAvailability(coachId: string): Promise<{ email: boolean; phone: boolean } | null> {
   const db = publicClient();
   if (!db) return null;
-  const { data } = await db.rpc("coach_public_contact", { coach: coachId });
-  const row = (data as { email: string | null; phone: string | null }[] | null)?.[0];
-  return row && (row.email || row.phone) ? row : null;
+  const { data } = await db.rpc("coach_contact_available", { coach: coachId });
+  const row = (data as { has_email: boolean | null; has_phone: boolean | null }[] | null)?.[0];
+  return row && (row.has_email || row.has_phone) ? { email: Boolean(row.has_email), phone: Boolean(row.has_phone) } : null;
 }
 
 export async function getSlugByLegacyId(id: number): Promise<string | null> {

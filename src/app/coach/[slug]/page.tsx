@@ -8,7 +8,7 @@ import { EnquiryForm } from "@/components/PublicForms";
 import { LearningBadge } from "@/components/LearningBadge";
 import { tierInfo } from "@/lib/badges";
 import { Avatar, Breadcrumbs, CoachTile, Container, JsonLd, VerifiedBadge } from "@/components/ui";
-import { type Coach, getCoach, getCoachLearning, getApprovedReviews, getEsportsTitles, getPublicContact, getSports, isEsports, searchCoaches } from "@/lib/data";
+import { type Coach, getCoach, getCoachLearning, getApprovedReviews, getEsportsTitles, getContactAvailability, getSports, isEsports, searchCoaches } from "@/lib/data";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 import { isIndexableProfile, profileStrength } from "@/lib/profile";
 
@@ -72,7 +72,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
   if (!c || !c.sport) notFound();
   const esports = isEsports(c.sport);
   const [publicContact, courses, nearby, titleList] = await Promise.all([
-    getPublicContact(c.id),
+    getContactAvailability(c.id),
     getCoachLearning(c.id),
     searchCoaches({ sport: c.sport.slug, city: esports ? undefined : c.city?.slug, limit: 6 }),
     esports ? getEsportsTitles() : Promise.resolve([]),
@@ -404,8 +404,8 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
             {publicContact && (
               <div className="mb-5 rounded-2xl bg-white p-4 text-sm">
                 <p className="font-semibold">Contact directly</p>
-                <ContactReveal coachId={c.id} hasPhone={Boolean(publicContact.phone)} hasEmail={Boolean(publicContact.email)} />
-                <p className="mt-2 text-xs text-muted">Shared publicly by the coach. Or send an enquiry below.</p>
+                <ContactReveal coachId={c.id} slug={c.slug} hasPhone={publicContact.phone} hasEmail={publicContact.email} />
+                <p className="mt-2 text-xs text-muted">Shared by the coach with signed-in visitors. Or send an enquiry below.</p>
               </div>
             )}
             {!unclaimed && <EnquiryForm coachId={c.id} coachName={c.full_name} />}
