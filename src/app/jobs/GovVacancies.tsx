@@ -1,6 +1,6 @@
 import type { GovVacancy } from "@/lib/data";
 
-const fmt = (d: string) => new Date(`${d}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const fmt = (d: string) => new Date(`${d}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 export function GovVacancies({ items, today }: { items: GovVacancy[]; today: string }) {
   if (!items.length) return null;
