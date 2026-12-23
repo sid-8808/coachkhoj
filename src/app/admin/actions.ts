@@ -22,6 +22,8 @@ export async function savePost(fd: FormData) {
     excerpt: text(fd, "excerpt", 300),
     body_md: text(fd, "body_md", 60000) ?? "",
     subject_name: kind === "story" ? text(fd, "subject_name", 120) : null,
+    audience: kind === "guide" ? (["coaches", "parents"].find((a) => a === text(fd, "audience", 10)) ?? "all") : "all",
+    trending: kind === "guide" && fd.get("trending") === "on",
     sport_id: num(fd, "sport_id"),
     author_name: text(fd, "author_name", 80) ?? "CoachKhoj",
     cover_url: text(fd, "cover_url", 500),

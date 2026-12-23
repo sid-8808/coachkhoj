@@ -21,6 +21,8 @@ export type EditablePost = {
   cover_credit_url: string | null;
   status: "draft" | "published";
   published_at: string | null;
+  audience?: "all" | "coaches" | "parents";
+  trending?: boolean;
 };
 
 const TOOLS: { label: string; title: string; wrap?: [string, string]; line?: string }[] = [
@@ -135,6 +137,20 @@ export function PostEditor({ post, sports }: { post: EditablePost; sports: { id:
               <option value="guide">Guide</option>
             </select>
           </Label>
+          {kind === "guide" && (
+            <>
+              <Label label="Written for">
+                <select name="audience" defaultValue={post.audience ?? "all"} className={inputCls}>
+                  <option value="all">Everyone</option>
+                  <option value="coaches">Coaches</option>
+                  <option value="parents">Parents</option>
+                </select>
+              </Label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="trending" defaultChecked={post.trending ?? false} /> TRENDING label (shows for 30 days)
+              </label>
+            </>
+          )}
           {kind === "story" && (
             <Label label="Coach's name" hint="The coach the story is about.">
               <input name="subject_name" defaultValue={post.subject_name ?? ""} maxLength={120} className={inputCls} />

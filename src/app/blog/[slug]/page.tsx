@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { marked } from "marked";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, Container, JsonLd } from "@/components/ui";
-import { getPost } from "@/lib/data";
+import { getPost, isTrendingNow } from "@/lib/data";
 import { SITE, absoluteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -29,6 +29,7 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
   const p = await getPost(slug, "guide");
   if (!p) notFound();
   // Posts are written by CoachKhoj admins in Supabase Studio; raw HTML in markdown is not rendered.
+  const trendingNow = isTrendingNow(p, Date.parse(new Date().toISOString().slice(0, 10)));
   const html = await marked.parse(p.body_md.replace(/</g, "&lt;"), { async: true });
 
   return (
@@ -49,6 +50,12 @@ export default async function BlogPost({ params }: PageProps<"/blog/[slug]">) {
       />
       <div className="mx-auto max-w-3xl">
         <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Guides", href: "/blog" }, { name: p.title }]} />
+        {(trendingNow || p.audience !== "all") && (
+          <div className="mt-6 flex flex-wrap gap-2 text-xs">
+            {trendingNow && <span className="rounded-full bg-brand-red px-2.5 py-0.5 font-bold tracking-wide text-white">TRENDING</span>}
+            {p.audience !== "all" && <span className="rounded-full bg-gold-soft px-2.5 py-0.5 font-semibold">For {p.audience}</span>}
+          </div>
+        )}
         <h1 className="mt-6 font-display text-4xl font-semibold leading-tight sm:text-5xl">{p.title}</h1>
         <p className="mt-3 text-sm text-muted">
           {p.author_name}

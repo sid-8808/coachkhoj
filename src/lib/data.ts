@@ -96,8 +96,16 @@ export type Post = {
   cover_credit: string | null;
   cover_credit_url: string | null;
   subject_name: string | null;
+  audience: PostAudience;
+  trending: boolean;
   sport: { slug: string; name: string } | null;
 };
+
+export type PostAudience = "all" | "coaches" | "parents";
+
+/** TRENDING label shows for 30 days after publishing. */
+export const isTrendingNow = (p: Pick<Post, "trending" | "published_at">, now: number) =>
+  p.trending && !!p.published_at && now - Date.parse(p.published_at) < 30 * 864e5;
 
 export type PostKind = "guide" | "story";
 
@@ -208,9 +216,9 @@ export async function getLatestCoaches(limit = 8): Promise<CoachCard[]> {
   return (await searchCoaches({ limit })).coaches;
 }
 
-const POST_COLS = "slug,title,excerpt,body_md,cover_url,cover_credit,cover_credit_url,author_name,published_at,updated_at,kind,subject_name,sport:sports(slug,name)";
+const POST_COLS = "slug,title,excerpt,body_md,cover_url,cover_credit,cover_credit_url,author_name,published_at,updated_at,kind,subject_name,audience,trending,sport:sports(slug,name)";
 
-export async function getPosts(limit = 20, kind?: PostKind): Promise<Post[]> {
+export async function getPosts(limit = 20, kind?: PostKind, filter?: { audience?: "coaches" | "parents"; trending?: boolean }): Promise<Post[]> {
   const db = publicClient();
   if (!db) return [];
   let q = db
@@ -218,6 +226,9 @@ export async function getPosts(limit = 20, kind?: PostKind): Promise<Post[]> {
     .select(POST_COLS)
     .eq("status", "published");
   if (kind) q = q.eq("kind", kind);
+  // "For coaches" also shows guides written for everyone.
+  if (filter?.audience) q = q.in("audience", [filter.audience, "all"]);
+  if (filter?.trending) q = q.eq("trending", true);
   const { data } = await q
     .order("published_at", { ascending: false })
     .limit(limit);
