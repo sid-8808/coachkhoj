@@ -49,7 +49,16 @@ export function CoachGate<T extends { status: "ok" }>({
 
   const msg =
     res?.status === "not_coach" ? (
-      <>Job details are only for coaches. You&apos;re signed in with a parent or athlete account.</>
+      <>
+        Job details are only for coaches. You&apos;re signed in with a parent or athlete account. To get a coach account, log out and sign up with a
+        different email.{" "}
+        <form action="/auth/signout" method="post" className="inline">
+          <input type="hidden" name="next" value={next.replace(/\?.*$/, "")} />
+          <button type="submit" className="font-semibold underline">
+            Log out
+          </button>
+        </form>
+      </>
     ) : res?.status === "no_profile" ? (
       <>
         Create your free coach profile to see the details. <Link href="/dashboard/profile" className="font-semibold underline">Create profile</Link>
@@ -74,7 +83,7 @@ export function CoachGate<T extends { status: "ok" }>({
       >
         {pending ? "Checking…" : label}
       </button>
-      <p className="text-xs text-muted">{msg}</p>
+      <div className="text-xs text-muted">{msg}</div>
       <LoginModal open={login} onClose={() => setLogin(false)} next={next} title="Coach log in" intro="Job details are for coaches. New coach? Sign up free: it takes two minutes." />
     </div>
   );
