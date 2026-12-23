@@ -141,11 +141,11 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
             <strong>Migrated from the original CoachKhoj.</strong> This coach listed themselves on CoachKhoj before our new site
             launched. Is this you?
           </p>
-          <div className="flex gap-2">
-            <Link href={`/contact?claim=${c.slug}`} className="rounded-xl bg-gold px-4 py-2 font-semibold hover:bg-gold-deep">
+          <div className="grid grid-cols-2 gap-2 sm:flex">
+            <Link href={`/contact?claim=${c.slug}`} className="whitespace-nowrap rounded-xl bg-gold px-4 py-2.5 text-center font-semibold hover:bg-gold-deep">
               Claim this profile
             </Link>
-            <Link href={`/content-policy?page=/coach/${c.slug}`} className="rounded-xl border border-line bg-white px-4 py-2 font-semibold hover:border-ink">
+            <Link href={`/content-policy?page=/coach/${c.slug}`} className="whitespace-nowrap rounded-xl border border-line bg-white px-4 py-2.5 text-center font-semibold hover:border-ink">
               Correct or remove
             </Link>
           </div>
@@ -155,11 +155,11 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_380px]">
         <div>
           {/* Header */}
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
             <Avatar name={c.full_name} src={c.photo_url} size={128} />
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-4xl font-semibold">{c.full_name}</h1>
+                <h1 className="font-display text-3xl font-semibold sm:text-4xl">{c.full_name}</h1>
                 {c.verified && <VerifiedBadge />}
                 {c.learning_badge && c.learning_badge_code && (
                   <Link href={`/verify/${c.learning_badge_code}`} aria-label="Check this learning badge">
@@ -186,7 +186,9 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
                 <SaveCoach coachId={c.id} slug={c.slug} />
               </div>
             </div>
-            <CompletenessRing pct={pct} />
+            <div className="hidden sm:block">
+              <CompletenessRing pct={pct} />
+            </div>
           </div>
 
           <p className="mt-8 rounded-2xl bg-surface p-4 text-sm text-ink/85">
@@ -351,7 +353,7 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
         </div>
 
         {/* Enquiry */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside id="contact" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl border border-line bg-surface p-6">
             <h2 className="font-display text-2xl font-semibold">Contact {c.full_name.split(" ")[0]}</h2>
             {unclaimed ? (
@@ -395,6 +397,17 @@ export default async function CoachPage({ params }: PageProps<"/coach/[slug]">) 
           </p>
         </aside>
       </div>
+
+      {/* Phones: the contact box sits below the profile, so keep a way to reach it in view. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 p-3 backdrop-blur lg:hidden">
+        <a
+          href="#contact"
+          className="block rounded-xl bg-gold px-4 py-3 text-center text-sm font-semibold text-ink hover:bg-gold-deep"
+        >
+          {unclaimed ? `How to reach ${c.full_name.split(" ")[0]}` : `Contact ${c.full_name.split(" ")[0]}`}
+        </a>
+      </div>
+      <div className="h-16 lg:hidden" aria-hidden="true" />
 
       {more.length > 0 && (
         <section className="mt-16 border-t border-line pt-10">

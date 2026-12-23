@@ -112,14 +112,14 @@ export default async function NationalCoaches() {
                     href={c.source_url}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    className="text-muted underline-offset-2 hover:underline"
+                    className="inline-block py-1.5 text-muted underline-offset-2 hover:underline"
                   >
                     Source
                   </a>
                 )}
                 <Link
                   href={`/contact?national=${encodeURIComponent(c.full_name)}`}
-                  className="text-muted underline-offset-2 hover:text-ink hover:underline"
+                  className="inline-block py-1.5 text-muted underline-offset-2 hover:text-ink hover:underline"
                 >
                   Are you this coach?
                 </Link>
