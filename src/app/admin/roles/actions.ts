@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireModule } from "@/lib/access";
+import { MEMBER_MODULES, requireModule } from "@/lib/access";
+
+const MEMBER = new Set<string>(MEMBER_MODULES.map((m) => m.module));
 
 const ROLES = ["visitor", "coach", "editor", "moderator"] as const;
 
@@ -11,7 +13,8 @@ export async function savePermissions(fd: FormData) {
   const { sb } = await requireModule("roles", "/admin/roles");
   const { data } = await sb.from("role_permissions").select("role,module,allowed");
   for (const row of data ?? []) {
-    const want = fd.get(`${row.role}:${row.module}`) === "on";
+    const publicRole = row.role === "visitor" || row.role === "coach";
+    const want = fd.get(`${row.role}:${row.module}`) === "on" && !(publicRole && !MEMBER.has(row.module));
     if (want !== row.allowed) await sb.from("role_permissions").update({ allowed: want }).eq("role", row.role).eq("module", row.module);
   }
   revalidatePath("/", "layout");
