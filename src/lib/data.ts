@@ -417,14 +417,16 @@ export type GovVacancy = {
   pay: string | null;
   opens_on: string | null;
   closes_on: string;
-  apply_url: string;
-  source_url: string | null;
   note: string | null;
 };
 /** Government coaching vacancies still open (closed ones are hidden by the database). */
 export async function getGovVacancies(): Promise<GovVacancy[]> {
   const db = publicClient();
   if (!db) return [];
-  const { data } = await db.from("gov_vacancies").select("*").order("closes_on", { ascending: true });
+  // Links are not public: coaches with a published profile get them via vacancy_links().
+  const { data } = await db
+    .from("gov_vacancies")
+    .select("id,kind,rolling,title,body,location,sports,posts,pay,opens_on,closes_on,note")
+    .order("closes_on", { ascending: true });
   return (data as GovVacancy[] | null) ?? [];
 }

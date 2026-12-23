@@ -1,3 +1,4 @@
+import { VacancyLinks } from "./VacancyLinks";
 import type { GovVacancy } from "@/lib/data";
 
 const fmt = (d: string) => new Date(`${d}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -54,15 +55,8 @@ export function VacancyCards({ items, today }: { items: GovVacancy[]; today: str
                 )}
               </dl>
               {v.note && <p className="mt-3 text-xs text-muted">{v.note}</p>}
-              <div className="mt-auto flex flex-wrap items-center gap-3 pt-4 text-sm">
-                <a href={v.apply_url} target="_blank" rel="nofollow noopener" className="rounded-xl bg-gold px-4 py-2 font-semibold text-ink hover:bg-gold-deep">
-                  {v.kind === "school" ? "Apply on school website" : "Official website"}
-                </a>
-                {v.source_url && v.source_url !== v.apply_url && (
-                  <a href={v.source_url} target="_blank" rel="nofollow noopener" className="text-xs text-muted underline">
-                    Where we found it
-                  </a>
-                )}
+              <div className="mt-auto pt-4 text-sm">
+                <VacancyLinks id={v.id} school={v.kind === "school"} />
               </div>
             </li>
           );
