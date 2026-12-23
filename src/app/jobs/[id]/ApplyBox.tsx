@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { LoginModal } from "@/components/LoginModal";
 import { inputCls } from "@/components/Forms";
 import { applyToJob } from "./actions";
 
 export function ApplyBox({ jobId, orgName }: { jobId: string; orgName: string }) {
   const [state, action, pending] = useActionState(applyToJob, null);
+  const [closedFor, setClosedFor] = useState<typeof state>(null);
+  const needLogin = Boolean(state && !state.ok && /log in/i.test(state.message)) && closedFor !== state;
   if (state?.ok)
     return (
       <div className="rounded-3xl border border-line bg-surface p-6">
@@ -28,12 +31,7 @@ export function ApplyBox({ jobId, orgName }: { jobId: string; orgName: string })
       </label>
       {state && !state.ok && (
         <p className="text-sm text-brand-red">
-          {state.message}{" "}
-          {/log in/i.test(state.message) && (
-            <Link href={`/login?next=/jobs/${jobId}`} className="underline">
-              Log in
-            </Link>
-          )}
+          {/log in/i.test(state.message) ? "Log in to apply." : state.message}{" "}
           {/profile first/i.test(state.message) && (
             <Link href="/dashboard/profile" className="underline">
               Go to my profile
@@ -44,6 +42,7 @@ export function ApplyBox({ jobId, orgName }: { jobId: string; orgName: string })
       <button disabled={pending} className="rounded-xl bg-gold px-4 py-2.5 text-sm font-semibold text-ink hover:bg-gold-deep disabled:opacity-60">
         {pending ? "Sending…" : "Send application"}
       </button>
+      <LoginModal open={needLogin} onClose={() => setClosedFor(state)} next={`/jobs/${jobId}`} title="Log in to apply" intro="Free for coaches. You'll come straight back to this job." />
     </form>
   );
 }

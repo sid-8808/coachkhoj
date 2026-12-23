@@ -52,12 +52,14 @@ function toE164(v: string) {
   return `+${digits}`;
 }
 
-export function LoginForm() {
+export function LoginForm({ nextOverride, asDefault }: { nextOverride?: string; asDefault?: "coach" | "visitor" } = {}) {
   const params = useSearchParams();
   const router = useRouter();
-  const next = safeNext(params.get("next"));
+  // In a pop-up the page passes where to come back to; on /login it comes from ?next=.
+  const next = nextOverride ? safeNext(nextOverride) : safeNext(params.get("next"));
   const [as, setAs] = useState<"coach" | "visitor">(
-    params.get("as") === "visitor" ? "visitor" : params.get("as") === "coach" || next.startsWith("/dashboard") ? "coach" : "visitor",
+    asDefault ??
+      (params.get("as") === "visitor" ? "visitor" : params.get("as") === "coach" || next.startsWith("/dashboard") ? "coach" : "visitor"),
   );
   // Everyone passes through /welcome, which applies the role picked here (first sign-in only) and then forwards on.
   const target = `/welcome?as=${as}${next !== "/welcome" ? `&next=${encodeURIComponent(next)}` : ""}`;

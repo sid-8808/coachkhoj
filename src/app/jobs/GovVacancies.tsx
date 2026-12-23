@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { VacancyLinks } from "./VacancyLinks";
 import type { GovVacancy } from "@/lib/data";
 
@@ -10,7 +11,7 @@ export function VacancyCards({ items, today }: { items: GovVacancy[]; today: str
           const notYet = v.opens_on != null && v.opens_on > today;
           const daysLeft = Math.round((Date.parse(`${v.closes_on}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 864e5);
           return (
-            <li key={v.id} className="flex h-full flex-col rounded-2xl border border-line p-5">
+            <li key={v.id} id={`v-${v.id}`} className="flex h-full scroll-mt-24 flex-col rounded-2xl border border-line p-5">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-full bg-ink px-2.5 py-0.5 font-semibold text-white">{v.kind === "school" ? "School" : "Government"}</span>
                 {v.rolling ? (
@@ -56,7 +57,9 @@ export function VacancyCards({ items, today }: { items: GovVacancy[]; today: str
               </dl>
               {v.note && <p className="mt-3 text-xs text-muted">{v.note}</p>}
               <div className="mt-auto pt-4 text-sm">
-                <VacancyLinks id={v.id} school={v.kind === "school"} />
+                <Suspense fallback={null}>
+                  <VacancyLinks id={v.id} school={v.kind === "school"} />
+                </Suspense>
               </div>
             </li>
           );
