@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, Container, JsonLd, VerifiedBadge } from "@/components/ui";
 import { getPublicOrg } from "@/lib/data";
-import { employmentLabel, orgTypeLabel, payLabel } from "@/lib/orgs";
+import { employmentLabel, orgTypeLabel } from "@/lib/orgs";
 import { SITE, absoluteUrl } from "@/lib/site";
 
 export const revalidate = 600;
@@ -133,7 +133,7 @@ export default async function OrgPage({ params }: PageProps<"/org/[slug]">) {
                     <Link href={`/jobs/${j.id}`} className="block rounded-2xl border border-line bg-white p-4 hover:border-ink">
                       <p className="font-semibold">{j.title}</p>
                       <p className="mt-1 text-xs text-muted">
-                        {employmentLabel(j.employment)} · {payLabel(j.pay_min, j.pay_max, j.pay_unit)}
+                        {employmentLabel(j.employment)} · details for coaches
                       </p>
                     </Link>
                   </li>

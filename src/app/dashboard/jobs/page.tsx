@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getOpenJobs, getVerifiedOrgs } from "@/lib/data";
-import { employmentLabel, payLabel } from "@/lib/orgs";
+import { employmentLabel } from "@/lib/orgs";
 import { userClient } from "@/lib/supabase/clients";
 import { coachOrgAction, withdrawApplication } from "./actions";
 
@@ -143,7 +143,7 @@ export default async function CoachJobs() {
                   <span className="block font-semibold">{j.title}</span>
                   <span className="text-sm text-muted">{j.org_name}</span>
                   <span className="mt-1 block text-xs">
-                    {employmentLabel(j.employment)} · {payLabel(j.pay_min, j.pay_max, j.pay_unit)}
+                    {employmentLabel(j.employment)}
                     {applied.has(j.id) ? " · Applied" : ""}
                   </span>
                 </Link>

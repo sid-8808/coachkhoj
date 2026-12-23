@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { EMPLOYMENT, employmentLabel, orgTypeLabel, payLabel, type OpenJob } from "@/lib/orgs";
+import { EMPLOYMENT, employmentLabel, orgTypeLabel, type OpenJob } from "@/lib/orgs";
 
 export function JobsBrowser({ jobs, compact = false }: { jobs: OpenJob[]; compact?: boolean }) {
   const [sport, setSport] = useState("");
@@ -68,7 +68,7 @@ export function JobsBrowser({ jobs, compact = false }: { jobs: OpenJob[]; compac
                     </span>
                   ))}
                 </span>
-                <span className="mt-2 block text-sm font-semibold">{payLabel(j.pay_min, j.pay_max, j.pay_unit)}</span>
+                <span className="mt-2 block text-xs font-semibold text-gold-deep">Pay and details for coaches →</span>
               </span>
             </Link>
           </li>

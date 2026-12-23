@@ -33,7 +33,7 @@ export function LoginModal({ open, onClose, next, title, intro }: { open: boolea
             ×
           </button>
         </div>
-        <div className="mt-5">{open && <Suspense fallback={null}><LoginForm nextOverride={next} asDefault="coach" /></Suspense>}</div>
+        <div className="mt-5">{open && <Suspense fallback={null}><LoginForm nextOverride={next} coachOnly /></Suspense>}</div>
       </div>
     </dialog>
   );

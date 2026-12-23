@@ -60,18 +60,15 @@ export type PublicOrg = {
   city: { slug: string; name: string; state: string | null } | null;
   sports: { slug: string; name: string }[];
   coaches: { slug: string; full_name: string; photo_url: string | null; role: string | null; sport: string | null; verified: boolean }[];
-  jobs: { id: string; title: string; employment: string; pay_min: number | null; pay_max: number | null; pay_unit: string; created_at: string }[];
+  jobs: { id: string; title: string; employment: string; created_at: string }[];
 };
 
+/** Public summary of a job. Pay and description are for coaches only (job_details). */
 export type OpenJob = {
   id: string;
   title: string;
   employment: string;
-  pay_min: number | null;
-  pay_max: number | null;
-  pay_unit: string;
   area: string | null;
-  description: string;
   created_at: string;
   expires_at: string;
   sport: string | null;
