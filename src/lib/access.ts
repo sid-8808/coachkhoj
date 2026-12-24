@@ -19,6 +19,7 @@ export const ADMIN_MODULES: { module: Module; href: string; label: string; hint:
   { module: "jobs", href: "/admin/organisations", label: "Organisations & jobs", hint: "Verify organisations and approve job posts" },
   { module: "inbox", href: "/admin/inbox", label: "Inbox", hint: "Contact messages, nominations, removal requests" },
   { module: "settings", href: "/admin/settings", label: "Site settings", hint: "Home page text and notice bar" },
+  { module: "content", href: "/admin/instagram", label: "Instagram feed", hint: "Show the latest @coachkhoj posts on the home page" },
   { module: "roles", href: "/admin/roles", label: "Roles & access", hint: "Who can use which part of the site" },
 ];
 

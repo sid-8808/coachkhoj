@@ -6,7 +6,7 @@ import { FeaturedCoach } from "@/components/FeaturedCoach";
 import { SearchForm } from "@/components/SearchForm";
 import { StoryCover } from "@/components/StoryCover";
 import { ButtonLink, CoachTile, Container, SectionHeading } from "@/components/ui";
-import { getCities, getCoachOfTheDay, getLearningResources, getPosts, getSportCityCounts, getSports, isEsports, searchCoaches } from "@/lib/data";
+import { getCities, getCoachOfTheDay, getLearningResources, getInstagramPosts, getPosts, getSportCityCounts, getSports, isEsports, searchCoaches } from "@/lib/data";
 import { seoSlug } from "@/lib/site";
 import { getT, toLocale } from "@/lib/i18n";
 
@@ -17,7 +17,7 @@ export const metadata = { alternates: { canonical: "/" } };
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const lang = toLocale((await params).lang);
   const t = getT(lang);
-  const [settings, sports, cities, featured, posts, stories, counts, courses, all] = await Promise.all([
+  const [settings, sports, cities, featured, posts, stories, counts, courses, all, insta] = await Promise.all([
     getSettings(),
     getSports(),
     getCities(),
@@ -27,6 +27,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     getSportCityCounts(),
     getLearningResources(),
     searchCoaches({ limit: 1 }),
+    getInstagramPosts(),
   ]);
 
   // Coaches per sport, so the grid only shows sports people can actually find coaches in.
@@ -286,6 +287,32 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 </Link>
               ))}
             </div>
+          </Container>
+        </section>
+      )}
+      {insta.length > 0 && (
+        <section className="border-t border-line py-14">
+          <Container>
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <SectionHeading eyebrow={t("On Instagram")} title={t("Latest from @coachkhoj")} />
+              <a href="https://www.instagram.com/coachkhoj/" target="_blank" rel="noopener" className="mb-8 rounded-xl border border-ink px-4 py-2 text-sm font-semibold hover:bg-ink hover:text-white">
+                {t("Follow @coachkhoj")}
+              </a>
+            </div>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {insta.map((p) => (
+                <li key={p.id} className="last:hidden sm:last:block">
+                  <a href={p.url} target="_blank" rel="noopener" className="group block overflow-hidden rounded-2xl border border-line">
+                    <span className="relative block aspect-square bg-surface">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- Instagram's image links are signed and change hourly */}
+                      <img src={p.image ?? ""} alt={p.caption ? p.caption.slice(0, 120) : t("Instagram post")} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition group-hover:scale-105" />
+                      {p.type === "VIDEO" && <span className="absolute right-2 top-2 rounded-full bg-ink/80 px-2 py-0.5 text-xs font-semibold text-white">▶ {t("Video")}</span>}
+                    </span>
+                    {p.caption && <span className="line-clamp-2 block p-3 text-xs text-muted">{p.caption}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </Container>
         </section>
       )}

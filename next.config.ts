@@ -15,7 +15,7 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://images.unsplash.com https://upload.wikimedia.org ${supabaseOrigin}`,
+  `img-src 'self' data: blob: https://images.unsplash.com https://upload.wikimedia.org https://*.cdninstagram.com https://*.fbcdn.net ${supabaseOrigin}`,
   "font-src 'self' data:",
   `connect-src 'self' ${supabaseOrigin} ${supabaseOrigin.replace("https://", "wss://")} https://va.vercel-scripts.com`,
   "frame-ancestors 'self'",

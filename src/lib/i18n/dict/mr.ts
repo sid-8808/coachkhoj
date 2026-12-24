@@ -232,4 +232,9 @@ export const mr: Record<string, string> = {
   "Volleyball": "व्हॉलीबॉल",
   "Weightlifting": "भारोत्तोलन",
   "Wrestling": "कुस्ती",
+  "On Instagram": "इन्स्टाग्रामवर",
+  "Latest from @coachkhoj": "@coachkhoj वरून ताजे",
+  "Follow @coachkhoj": "@coachkhoj ला फॉलो करा",
+  "Instagram post": "इन्स्टाग्राम पोस्ट",
+  "Video": "व्हिडिओ",
 };

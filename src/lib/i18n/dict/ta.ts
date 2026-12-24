@@ -232,4 +232,9 @@ export const ta: Record<string, string> = {
   "Volleyball": "வாலிபால்",
   "Weightlifting": "பளுதூக்குதல்",
   "Wrestling": "மல்யுத்தம்",
+  "On Instagram": "இன்ஸ்டாகிராமில்",
+  "Latest from @coachkhoj": "@coachkhoj இன் சமீபத்திய பதிவுகள்",
+  "Follow @coachkhoj": "@coachkhoj ஐப் பின்தொடருங்கள்",
+  "Instagram post": "இன்ஸ்டாகிராம் பதிவு",
+  "Video": "வீடியோ",
 };

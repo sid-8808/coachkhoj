@@ -441,3 +441,13 @@ export async function getGovVacancies(): Promise<GovVacancy[]> {
     .order("closes_on", { ascending: true });
   return (data as GovVacancy[] | null) ?? [];
 }
+
+export type InstagramPost = { id: string; caption: string; type: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM" | string; image: string | null; url: string; at: string };
+
+/** Latest @coachkhoj Instagram posts (fetched hourly inside the database). */
+export async function getInstagramPosts(): Promise<InstagramPost[]> {
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db.rpc("instagram_posts");
+  return ((data as InstagramPost[] | null) ?? []).filter((p) => p.image && p.url?.startsWith("https://www.instagram.com/")).slice(0, 5);
+}

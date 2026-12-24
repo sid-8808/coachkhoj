@@ -13,7 +13,7 @@ export const metadata = { title: "Roles & access" };
 const GRID_ROLES = ["visitor", "coach", "editor", "moderator"] as const;
 const GRID_MODULES = [
   ...MEMBER_MODULES,
-  ...ADMIN_MODULES.filter((m) => m.module !== "roles").map((m) => ({
+  ...ADMIN_MODULES.filter((m, i, all) => m.module !== "roles" && all.findIndex((x) => x.module === m.module) === i).map((m) => ({
     module: m.module,
     label: m.label,
   })),

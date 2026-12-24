@@ -232,4 +232,9 @@ export const te: Record<string, string> = {
   "Volleyball": "వాలీబాల్",
   "Weightlifting": "వెయిట్‌లిఫ్టింగ్",
   "Wrestling": "రెజ్లింగ్",
+  "On Instagram": "ఇన్‌స్టాగ్రామ్‌లో",
+  "Latest from @coachkhoj": "@coachkhoj నుంచి తాజా పోస్ట్‌లు",
+  "Follow @coachkhoj": "@coachkhoj ను ఫాలో అవ్వండి",
+  "Instagram post": "ఇన్‌స్టాగ్రామ్ పోస్ట్",
+  "Video": "వీడియో",
 };

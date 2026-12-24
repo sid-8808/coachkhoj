@@ -232,4 +232,9 @@ export const kn: Record<string, string> = {
   "Volleyball": "ವಾಲಿಬಾಲ್",
   "Weightlifting": "ಭಾರ ಎತ್ತುವಿಕೆ",
   "Wrestling": "ಕುಸ್ತಿ",
+  "On Instagram": "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್‌ನಲ್ಲಿ",
+  "Latest from @coachkhoj": "@coachkhoj ನಿಂದ ಇತ್ತೀಚಿನವು",
+  "Follow @coachkhoj": "@coachkhoj ಅನ್ನು ಫಾಲೋ ಮಾಡಿ",
+  "Instagram post": "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಪೋಸ್ಟ್",
+  "Video": "ವೀಡಿಯೊ",
 };
