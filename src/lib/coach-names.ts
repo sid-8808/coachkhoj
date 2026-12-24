@@ -18,7 +18,7 @@ export function withLocalName<T extends Named>(c: T): T {
 export const autoLocalNames = (fullName: string): Record<string, string> | null => MAP[fullName] ?? null;
 
 /** English names whose script spelling contains the text (for searching in Hindi, Tamil and so on). */
-export function namesMatching(q: string, limit = 8): string[] {
+export function namesMatching(q: string, limit = 30): string[] {
   const needle = q.trim();
   if (needle.length < 2) return [];
   const out: string[] = [];
