@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Breadcrumbs, ButtonLink, CoachTile, Container, EmptyState, JsonLd } from "@/components/ui";
 import { getCities, getEsportsCoaches, getEsportsTitles, getSportCityCounts, getSports, isEsports, searchCoaches } from "@/lib/data";
 import { EsportsDirectory } from "./EsportsDirectory";
+import { ESPORTS_TIPS } from "@/lib/esports-tips";
 import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 import { photoUrl, sportPhoto } from "@/lib/stock";
 
@@ -202,6 +203,37 @@ export default async function SeoLanding({ params }: PageProps<"/[lang]/[seo]">)
 
         <Container className="py-10">
           <EsportsDirectory coaches={esportsCoaches} titles={games} />
+
+          <section id="learn-the-game" className="mt-14 scroll-mt-24">
+            <h2 className="font-display text-2xl font-semibold">What to focus on while learning each game</h2>
+            <p className="mt-1 max-w-3xl text-sm text-muted">
+              Five fundamentals per game, the things good coaches work on first. Pick your game.
+            </p>
+            <div className="mt-6 grid gap-3 md:grid-cols-2">
+              {games
+                .filter((g) => ESPORTS_TIPS[g.slug])
+                .map((g, i) => (
+                  <details key={g.slug} open={i === 0} className="group rounded-2xl border border-line bg-white p-5 open:border-ink">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+                      <span>{g.name}</span>
+                      <span aria-hidden className="text-muted transition group-open:rotate-45">
+                        +
+                      </span>
+                    </summary>
+                    <ol className="mt-4 grid gap-3 text-sm">
+                      {ESPORTS_TIPS[g.slug].map(([h, d], n) => (
+                        <li key={h} className="grid grid-cols-[1.75rem_1fr] gap-2">
+                          <span className="grid h-6 w-6 place-items-center rounded-full bg-gold text-xs font-bold text-ink">{n + 1}</span>
+                          <span>
+                            <span className="font-semibold">{h}.</span> <span className="text-ink/80">{d}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                ))}
+            </div>
+          </section>
 
           <section id="parents" className="mt-14 grid scroll-mt-24 gap-4 rounded-2xl bg-gold-soft p-6 md:grid-cols-[auto_1fr] md:items-center">
             <p className="text-3xl" aria-hidden="true">

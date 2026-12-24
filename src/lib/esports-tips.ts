@@ -1,0 +1,133 @@
+// Five things to focus on while learning each recognised esports title.
+// Fundamentals only (not patch-specific meta), so they stay true between updates.
+export type Tip = [title: string, detail: string];
+
+export const ESPORTS_TIPS: Record<string, Tip[]> = {
+  bgmi: [
+    ["Crosshair placement and recoil control", "Keep your aim at head height while moving, and spend 10 minutes a day in the training ground controlling spray on each weapon you use."],
+    ["Rotations and the zone", "Plan your move to the next safe zone early. Most squads lose to bad timing and open-field rotations, not to bad aim."],
+    ["Sensitivity and controls, then stop changing", "Set up your sensitivity, gyroscope and button layout once, then keep them the same for weeks so muscle memory can form."],
+    ["Utility use", "Learn smoke, frag and molotov throws for common fights. A smoke for a revive or a nade to flush a compound wins more fights than raw aim."],
+    ["Short, clear squad comms", "Call enemy direction, distance and damage in a fixed format (\"two, north-east, behind the rock, one cracked\") so everyone acts on the same picture."],
+  ],
+  "league-of-legends": [
+    ["Last-hitting (CS)", "Practise last-hitting minions with no items in practice tool. Gold from farming is the foundation of every lead."],
+    ["Map awareness", "Glance at the minimap every few seconds. Knowing where the enemy jungler is prevents most deaths in lane."],
+    ["A small champion pool", "Master two or three champions in one role before branching out. Knowing your champion's limits wins trades."],
+    ["Wave management", "Learn when to freeze, slow push and fast push. Controlling the minion wave decides when you can roam, recall or take objectives."],
+    ["Review your deaths", "Watch your replays and ask, for each death, what information you ignored. Fix one habit at a time."],
+  ],
+  "mobile-legends": [
+    ["Emblems and battle spells", "Choose the emblem talents and battle spell (Flicker, Retribution, Execute and so on) that fit your hero and role."],
+    ["Jungle with Retribution", "As a jungler, plan your buff route, secure Retribution on the Turtle and Lord, and take your lane's enemy buff when safe."],
+    ["Turtle and Lord timings", "Group before the Turtle and Lord spawn. Securing a Lord at the right time ends most high-level games."],
+    ["Lane roles", "Learn the jobs of Gold, EXP and Mid lane, and when the roamer should help each lane."],
+    ["Draft and counters", "Learn which heroes counter the popular picks, and pick for your team's needs, not just your favourite hero."],
+  ],
+  "pokemon-unite": [
+    ["Lane and farm timing", "Take wild Pokémon at the right times so you reach key evolution levels before your opponents."],
+    ["Scoring and blocking", "Score in safe windows and stand on your own goals to stop opponents scoring. Points win games, not knockouts."],
+    ["Objective timing", "Prepare for Rotom, Drednaw and Zapdos before they spawn. Zapdos can swing the whole match in the final two minutes."],
+    ["Moves and held items", "Understand why each move set and held item suits a Pokémon's role, rather than copying builds blindly."],
+    ["Team positioning", "Stay close enough to support teammates in fights. Isolated players get knocked out and give away points."],
+  ],
+  efootball: [
+    ["Passing and possession", "Build attacks with short passes and patience. Losing the ball cheaply is the most common way to concede."],
+    ["Manual defending", "Learn to contain, shoulder-tackle and position your defender yourself instead of relying only on pressure buttons."],
+    ["Know your formation", "Understand the roles and positions in your formation and adjust tactics when the opponent changes theirs."],
+    ["Finishing", "Practise different shot types (placed, low, chip, first-time) from different angles in training mode."],
+    ["Composure and game management", "Stay calm after conceding, read your opponent's habits and protect a lead sensibly late in the match."],
+  ],
+  "gran-turismo-7": [
+    ["The racing line", "Learn the fastest line through each corner: braking point, turn-in, apex and exit. Consistency comes before speed."],
+    ["Braking technique", "Brake hard in a straight line and release smoothly into the corner (trail braking). Most lap time is won or lost on the brakes."],
+    ["Smooth throttle and steering", "Sudden inputs upset the car. Smooth hands and feet keep the tyres gripping."],
+    ["Tyre and fuel management", "In longer races, learn how tyres wear and when to save fuel. Strategy wins endurance races."],
+    ["Clean racecraft", "Learn when to attack and when to wait, and race fairly. Penalties and crashes cost more than a careful overtake."],
+  ],
+  "street-fighter-6": [
+    ["Learn one character deeply", "Pick one character and learn their buttons, ranges and best combos before trying others."],
+    ["Anti-airs and defence", "Stop jump-ins with reliable anti-airs and learn to block low and high. Good defence wins more rounds than long combos."],
+    ["The Drive system", "Understand Drive Rush, Drive Parry, Drive Impact and Burnout. Managing your Drive gauge is central to Street Fighter 6."],
+    ["Footsies and spacing", "Learn your best pokes and the range at which they work. Controlling space is the heart of fighting games."],
+    ["Lab your losses", "Use training mode to practise answers to the situations you keep losing to, instead of only playing more matches."],
+  ],
+  "tekken-8": [
+    ["Movement", "Learn backdash and sidestep. In Tekken, good movement avoids attacks and creates punishment chances."],
+    ["Punishment", "Learn which moves are unsafe on block and practise punishing them in training mode. Free damage wins rounds."],
+    ["The Heat system", "Know when to activate Heat and what your character gains from it, and how to defend against the opponent's Heat."],
+    ["Defending lows", "Learn to recognise and block the common low attacks, and punish them when they are unsafe."],
+    ["One character, step by step", "Start with a small set of reliable moves and one combo, then add more as you understand matchups."],
+  ],
+  "king-of-fighters-xv": [
+    ["Team order", "Choose your three characters and their order with a plan: who builds meter, who spends it, who anchors."],
+    ["Hops and air control", "Short hops are central to KOF. Learn to hop in safely and to stop opponents' hops."],
+    ["Meter management", "Know when to spend meter on EX moves, Max Mode and supers, and when to save it for the next character."],
+    ["Confirms", "Practise turning a stray hit into a full combo. Hit confirms turn small openings into big damage."],
+    ["Defence and guard cancels", "Learn guard cancel rolls and blowbacks to escape pressure without taking big risks."],
+  ],
+  "naraka-bladepoint": [
+    ["The counter system", "Learn the interaction between horizontal attacks, charged focus attacks and parries. Reading it is the core of every fight."],
+    ["Grappling hook movement", "Use the hook to engage, escape and reposition. Movement often decides a fight before swords do."],
+    ["Weapon mastery", "Master one melee weapon's combos and one ranged weapon before experimenting with others."],
+    ["Hero abilities", "Understand when to use your hero's skill and ultimate, and how to counter the most common enemy heroes."],
+    ["Third parties and positioning", "Fights attract other teams. Finish quickly, reset with armour and healing, and avoid fighting in the open."],
+  ],
+  "identity-v": [
+    ["Know your role", "As a survivor or a hunter, learn exactly what your character is designed to do and play to that strength."],
+    ["Kiting as a survivor", "Learn to use windows, pallets and loops to keep the hunter busy as long as possible."],
+    ["Decoding and rescues", "Coordinate cipher decoding and rescues with your team. Timing a rescue well can save the whole match."],
+    ["Map knowledge", "Learn each map's strong loops, pallet spots and exit gates for both sides."],
+    ["Hunter pressure", "As a hunter, split survivors' attention and protect ciphers. Learn when to chase and when to switch targets."],
+  ],
+  "puyo-puyo-champions": [
+    ["Chain building patterns", "Learn standard chain forms such as stairs and sandwich patterns, and practise building them reliably."],
+    ["Speed and accuracy", "Place pieces quickly without mistakes. Practise with the drop speed raised once you are accurate."],
+    ["Reading the opponent", "Watch your opponent's board to judge when they will fire and how big their chain is."],
+    ["Offsetting garbage", "Learn to counter incoming garbage with your own chain at the right moment."],
+    ["Harassment", "Use small, fast chains to disrupt an opponent who is building a large chain."],
+  ],
+  "honor-of-kings": [
+    ["Arcana and summoner skills", "Set up Arcana pages and a summoner skill (Flash, Punish, Execute and so on) that suit each hero and role."],
+    ["Jungle with Punish", "Plan your jungle route, use Punish to secure buffs and the big objectives, and invade the enemy jungle when you have priority."],
+    ["Tyrant and Overlord", "Know when the Tyrant and Overlord spawn, set up vision and group before they appear. They decide late-game pushes."],
+    ["Lane roles", "Learn the jobs of Clash lane, Mid lane and Farm lane, and when the roamer should rotate to help."],
+    ["Team fights", "Know your job in a team fight: engage, protect the carry, burst or sustain. Positioning matters more than mechanics."],
+  ],
+  "pubg-mobile": [
+    ["Fast, safe looting", "Learn the loot spots in Erangel, Miramar and Livik so you gear up quickly and leave before the first circle closes."],
+    ["Vehicles", "Use vehicles to rotate and as cover. Learn when to drive, when to park behind cover, and how to shoot from a moving car."],
+    ["Third-party awareness", "Fights are loud. Finish a fight fast, heal and reposition before the next squad arrives to take advantage."],
+    ["Claw grip and HUD layout", "Move to a three- or four-finger claw layout so you can move, aim, scope and shoot at the same time."],
+    ["Compound fights", "Practise clearing buildings in pairs: one holds the door, one pushes, and grenades go in first."],
+  ],
+  valorant: [
+    ["Crosshair placement", "Keep your crosshair at head height on the angles enemies can appear from. Good placement means less flicking."],
+    ["Counter-strafing and stopping", "Stop moving before you shoot. Shooting while running is inaccurate in VALORANT."],
+    ["Agent utility", "Learn your agent's abilities for the common situations on each map: entering a site, holding it, retaking it."],
+    ["Economy", "Understand when to buy, save or force-buy as a team. Good economy wins more half-rounds than aim alone."],
+    ["Clear communication", "Call enemy count, location and used abilities quickly, then stay quiet so others can be heard."],
+  ],
+  "counter-strike-2": [
+    ["Crosshair placement and counter-strafing", "Hold angles at head height and stop before you shoot. These two habits decide most duels."],
+    ["Recoil control", "Learn the spray pattern of the rifles you use, and practise in workshop or deathmatch servers."],
+    ["Utility lineups", "Learn smokes, flashes and molotovs for each site on your maps. Utility wins rounds before guns are fired."],
+    ["Economy", "Understand team buys, saves and force-buys, and follow the team's economy calls."],
+    ["Map knowledge", "Learn common positions, timings and callouts on each map in the competitive pool."],
+  ],
+  "dota-2": [
+    ["Last-hitting and denying", "Practise last hits and denies in demo mode. Farming well is the foundation of every role."],
+    ["Know the heroes", "Learn what every hero can do, even ones you don't play. Most fights are decided by knowing enemy abilities."],
+    ["Map awareness and vision", "Watch the minimap, place and remove wards, and track missing heroes."],
+    ["Itemisation", "Buy items to answer the enemy line-up, not the same build every game."],
+    ["Your role's job", "Learn the responsibilities of your position (carry, mid, offlane, supports) and the game's key timings."],
+  ],
+  "rainbow-six-siege": [
+    ["Map knowledge", "Learn every room, callout, hatch and destructible wall on the competitive maps. Map knowledge is half the game."],
+    ["Operator roles", "Understand each operator's job in a team: hard breacher, support, entry, anchor, roamer."],
+    ["Drones and cameras", "Gather information before you move. Good droning and camera use win rounds without firing a shot."],
+    ["Patience and angles", "Hold angles carefully and avoid peeking the same spot twice. Discipline beats rushing."],
+    ["Team coordination", "Plan executes and retakes together, and use your utility to support teammates."],
+  ],
+};
+
