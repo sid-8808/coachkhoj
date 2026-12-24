@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "@/lib/revalidate";
+import { autoLocalNames } from "@/lib/coach-names";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/[lang]/actions";
 import { NOTICE_VERSION, type Visibility } from "@/lib/consent";
@@ -108,6 +109,16 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
     achievements: achievements.slice(0, 30),
     academies,
     playing_career: str(fd, "playing_career", 300) || null,
+    name_local: (() => {
+      // Keep only spellings the coach changed; ours are added when the page is shown.
+      const auto = autoLocalNames(full_name) ?? {};
+      const out: Record<string, string> = {};
+      for (const code of ["hi", "mr", "ta", "te", "kn", "bn"]) {
+        const v = str(fd, `name_local_${code}`, 120);
+        if (v && v !== auto[code]) out[code] = v;
+      }
+      return out;
+    })(),
     certifications: certifications.slice(0, 20),
     photo_url: str(fd, "photo_url", 500) || null,
     website_url: url(fd, "website_url"),

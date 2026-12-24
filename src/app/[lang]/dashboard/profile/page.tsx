@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ProfileEditor } from "./ProfileEditor";
+import { autoLocalNames } from "@/lib/coach-names";
 import { getCities, getEsportsTitles, getSports, isEsports } from "@/lib/data";
 import { type Visibility } from "@/lib/consent";
 import { cookies } from "next/headers";
@@ -55,6 +56,7 @@ export default async function ProfilePage() {
       )}
 
       <ProfileEditor
+        autoNames={coach ? autoLocalNames(coach.full_name) : null}
         userId={auth.user.id}
         coach={coach}
         contact={{

@@ -13,3 +13,18 @@ export function withLocalName<T extends Named>(c: T): T {
   if (!auto && !c.name_local) return c;
   return { ...c, name_local: { ...(auto ?? {}), ...(c.name_local ?? {}) } };
 }
+
+/** CoachKhoj's own transliteration of an English name, if we have one. */
+export const autoLocalNames = (fullName: string): Record<string, string> | null => MAP[fullName] ?? null;
+
+/** English names whose script spelling contains the text (for searching in Hindi, Tamil and so on). */
+export function namesMatching(q: string, limit = 8): string[] {
+  const needle = q.trim();
+  if (needle.length < 2) return [];
+  const out: string[] = [];
+  for (const [en, scripts] of Object.entries(MAP)) {
+    if (Object.values(scripts).some((v) => v.includes(needle))) out.push(en);
+    if (out.length >= limit) break;
+  }
+  return out;
+}

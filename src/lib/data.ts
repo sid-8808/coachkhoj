@@ -1,5 +1,5 @@
 import "server-only";
-import { withLocalName } from "@/lib/coach-names";
+import { namesMatching, withLocalName } from "@/lib/coach-names";
 import type { BadgeTier } from "@/lib/badges";
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/clients";
@@ -155,8 +155,14 @@ export async function searchCoaches(opts: {
 }): Promise<{ coaches: CoachCard[]; total: number }> {
   const db = publicClient();
   if (!db) return { coaches: [], total: 0 };
+  // A name typed in Hindi, Tamil etc.: search for the matching English names too.
+  let q = opts.q?.trim() || null;
+  if (q && /[\u0900-\u0DFF]/.test(q)) {
+    const hits = namesMatching(q);
+    if (hits.length) q = hits.map((n) => `"${n.replace(/"/g, "")}"`).join(" or ");
+  }
   const { data, error } = await db.rpc("search_coaches", {
-    q: opts.q || null,
+    q,
     sport: opts.sport || null,
     city: opts.city || null,
     lim: opts.limit ?? 24,

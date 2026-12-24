@@ -17,6 +17,7 @@ type CoachRow = {
   hours_coached?: number | null;
   academies?: { name: string; city?: string | null; area?: string | null; role?: string | null; url?: string | null; source_url?: string | null }[];
   playing_career?: string | null;
+  name_local?: Record<string, string> | null;
   id: string;
   full_name: string;
   headline: string | null;
@@ -55,6 +56,15 @@ const AGES = [
   ["pro", "Competitive athletes"],
 ];
 
+const NAME_SCRIPTS = [
+  ["hi", "हिन्दी"],
+  ["mr", "मराठी"],
+  ["ta", "தமிழ்"],
+  ["te", "తెలుగు"],
+  ["kn", "ಕನ್ನಡ"],
+  ["bn", "বাংলা"],
+] as const;
+
 export function ProfileEditor({
   userId,
   coach,
@@ -64,6 +74,7 @@ export function ProfileEditor({
   needsBaseConsent,
   esportsTitles = [],
   initialLang = "en",
+  autoNames,
 }: {
   userId: string;
   coach: CoachRow;
@@ -73,6 +84,7 @@ export function ProfileEditor({
   cities: { id: number; name: string; state: string | null }[];
   esportsTitles?: { slug: string; name: string }[];
   initialLang?: Lang;
+  autoNames?: Record<string, string> | null;
 }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const t = translator(lang);
@@ -210,6 +222,18 @@ export function ProfileEditor({
               </select>
             </F>
           </Row>
+          <details className="rounded-xl border border-line p-4 text-sm">
+            <summary className="cursor-pointer font-semibold">{t("Your name in other languages")}</summary>
+            <p className="mt-2 text-xs text-muted">{t("We wrote your name in each script automatically. Correct any that look wrong; leave a box empty to use our spelling.")}</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {NAME_SCRIPTS.map(([code, label]) => (
+                <label key={code} className="grid gap-1 text-xs font-medium">
+                  {label}
+                  <input name={`name_local_${code}`} lang={code} maxLength={120} defaultValue={coach?.name_local?.[code] ?? autoNames?.[code] ?? ""} className={inputCls} />
+                </label>
+              ))}
+            </div>
+          </details>
           <F label={t("Headline")} hint={t("One line parents will see first, e.g. “BWF Level 2 coach training juniors for state events”.")}>
             <input name="headline" maxLength={160} defaultValue={coach?.headline ?? ""} className={inputCls} />
           </F>
