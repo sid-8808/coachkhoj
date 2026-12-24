@@ -1,4 +1,5 @@
 import { T } from "@/components/T";
+import { CoachName } from "@/components/CoachName";
 import Image from "next/image";
 import Link from "next/link";
 import { LearningBadge } from "@/components/LearningBadge";
@@ -91,7 +92,7 @@ export function CoachCard({ coach }: { coach: CoachCardType }) {
       <Avatar name={coach.full_name} src={coach.photo_url} size={72} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="truncate font-semibold text-ink group-hover:underline">{coach.full_name}</h3>
+          <h3 className="truncate font-semibold text-ink group-hover:underline"><CoachName en={coach.full_name} local={coach.name_local} /></h3>
           {coach.verified && <VerifiedBadge small />}
         </div>
         <p className="mt-0.5 text-sm text-muted">
@@ -144,7 +145,7 @@ export function CoachTile({ coach }: { coach: CoachCardType }) {
         )}
       </div>
       <div className="flex flex-1 flex-col p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:underline">{coach.full_name}</h3>
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:underline"><CoachName en={coach.full_name} local={coach.name_local} /></h3>
         <p className="mt-1 truncate text-xs text-muted">
           <T>{coach.sport_name}</T>
           {coach.city_name ? ` · ${coach.city_name}` : ""}

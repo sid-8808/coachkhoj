@@ -1,4 +1,5 @@
 import { getT, toLocale } from "@/lib/i18n";
+import { CoachName } from "@/components/CoachName";
 import Image from "next/image";
 import { specialtyLabel } from "@/lib/esports";
 import type { Metadata } from "next";
@@ -183,7 +184,9 @@ export default async function CoachPage({ params }: PageProps<"/[lang]/coach/[sl
             <Avatar name={c.full_name} src={c.photo_url} size={128} />
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-3xl font-semibold sm:text-4xl">{c.full_name}</h1>
+                <h1 className="font-display text-3xl font-semibold sm:text-4xl">
+                  <CoachName en={c.full_name} local={c.name_local} withEnglish />
+                </h1>
                 {c.verified && <VerifiedBadge />}
                 {c.learning_badge && c.learning_badge_code && (
                   <Link href={`/verify/${c.learning_badge_code}`} aria-label={t("Check this learning badge")}>

@@ -1,4 +1,5 @@
 import "server-only";
+import { withLocalName } from "@/lib/coach-names";
 import type { BadgeTier } from "@/lib/badges";
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/clients";
@@ -30,12 +31,15 @@ export type CoachCard = {
   city_name: string | null;
   learning_badge?: BadgeTier | null;
   total_count?: number;
+  /** Name written in other scripts, keyed by site language. */
+  name_local?: Record<string, string> | null;
 };
 
 export type Achievement = { year?: string | number; title: string; source_url?: string };
 export type Certification = { title: string; issuer?: string; year?: string | number };
 
 export type Coach = {
+  name_local?: Record<string, string> | null;
   learning_badge: BadgeTier | null;
   learning_badge_at: string | null;
   learning_badge_code: string | null;
@@ -160,7 +164,7 @@ export async function searchCoaches(opts: {
     learning: Boolean(opts.learning),
   });
   if (error || !data) return { coaches: [], total: 0 };
-  const rows = data as CoachCard[];
+  const rows = (data as CoachCard[]).map(withLocalName);
   return { coaches: rows, total: Number(rows[0]?.total_count ?? 0) };
 }
 
@@ -168,14 +172,14 @@ export const getCoach = cache(async (slug: string): Promise<Coach | null> => {
   const db = publicClient();
   if (!db) return null;
   const { data } = await db.rpc("public_coach", { p_slug: slug });
-  return (data as Coach | null) ?? null;
+  return data ? withLocalName(data as Coach) : null;
 });
 
 export async function getCoachById(id: string): Promise<Coach | null> {
   const db = publicClient();
   if (!db) return null;
   const { data } = await db.rpc("public_coach", { p_id: id });
-  return (data as Coach | null) ?? null;
+  return data ? withLocalName(data as Coach) : null;
 }
 
 export async function getCoachOfTheDay(date?: string): Promise<{ coach: Coach; story: string | null; date: string } | null> {

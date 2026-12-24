@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Coach } from "@/lib/data";
 import { Avatar, VerifiedBadge } from "@/components/ui";
+import { CoachName } from "@/components/CoachName";
 
 export function FeaturedCoach({ coach, date, story }: { coach: Coach; date: string; story?: string | null }) {
   const nice = new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
@@ -14,7 +15,7 @@ export function FeaturedCoach({ coach, date, story }: { coach: Coach; date: stri
         </p>
         <h3 className="mt-3 font-display text-3xl font-semibold sm:text-4xl">
           <Link href={`/coach/${coach.slug}`} className="hover:underline">
-            {coach.full_name}
+            <CoachName en={coach.full_name} local={coach.name_local} />
           </Link>
         </h3>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
