@@ -1,4 +1,5 @@
 import { type City, type Sport, isEsports } from "@/lib/data";
+import { ESPORTS_ENABLED } from "@/lib/site";
 import { getT, type Locale } from "@/lib/i18n";
 
 export function SearchForm({
@@ -35,9 +36,11 @@ export function SearchForm({
               </option>
             ))}
         </optgroup>
+        {ESPORTS_ENABLED && (
         <optgroup label={t("Esports")}>
           <option value="esports">{t("Esports (online)")}</option>
         </optgroup>
+        )}
       </select>
       <label className="sr-only" htmlFor="sf-city">{t("City")}</label>
       <select id="sf-city" name="city" defaultValue={defaults.city ?? ""} className={field}>

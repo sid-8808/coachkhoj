@@ -1,5 +1,8 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.coachkhoj.com").replace(/\/$/, "");
 
+/** Esports category switch. Off = page, links, search option and sign-up option are hidden; data is kept. */
+export const ESPORTS_ENABLED = false;
+
 export const SITE = {
   name: "CoachKhoj",
   tagline: "Find a sports coach near you, free",

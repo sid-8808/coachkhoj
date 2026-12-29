@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ESPORTS_ENABLED } from "@/lib/site";
 import { redirect } from "next/navigation";
 import { ProfileEditor } from "./ProfileEditor";
 import { autoLocalNames } from "@/lib/coach-names";
@@ -66,7 +67,9 @@ export default async function ProfilePage() {
           phoneVisibility: (priv?.phone_visibility as Visibility) ?? "hidden",
         }}
         needsBaseConsent={!hasBaseConsent}
-        sports={sports.map((s) => ({ id: s.id, name: s.name, esports: isEsports(s) }))}
+        sports={sports
+          .filter((s) => ESPORTS_ENABLED || !isEsports(s) || s.id === coach?.sport_id)
+          .map((s) => ({ id: s.id, name: s.name, esports: isEsports(s) }))}
         esportsTitles={titles.filter((t) => t.slug !== "pubg-mobile")}
         initialLang={(["hi", "mr"].includes((await cookies()).get("ck_lang")?.value ?? "") ? (await cookies()).get("ck_lang")!.value : "en") as "en" | "hi" | "mr"}
         cities={cities.map((c) => ({ id: c.id, name: c.name, state: c.state }))}

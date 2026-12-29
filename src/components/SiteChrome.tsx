@@ -5,13 +5,13 @@ import { Container } from "@/components/ui";
 import { getSettings } from "@/lib/settings";
 import { ImageRightsNotice } from "@/components/ImageRightsNotice";
 import { CookieSettingsLink } from "@/components/CookieNotice";
-import { SITE } from "@/lib/site";
+import { ESPORTS_ENABLED, SITE } from "@/lib/site";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { getT, type Locale } from "@/lib/i18n";
 
 const NAV = [
   { href: "/coaches", label: "Find a coach" },
-  { href: "/esports-coaches", label: "Esports" },
+  ...(ESPORTS_ENABLED ? [{ href: "/esports-coaches", label: "Esports" }] : []),
   { href: "/coach-stories", label: "Coach stories" },
   { href: "/jobs", label: "Coaching jobs" },
   { href: "/for-coaches", label: "For coaches" },

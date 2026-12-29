@@ -6,7 +6,7 @@ import { Breadcrumbs, ButtonLink, CoachTile, Container, EmptyState, JsonLd } fro
 import { getCities, getEsportsCoaches, getEsportsTitles, getSportCityCounts, getSports, isEsports, searchCoaches } from "@/lib/data";
 import { EsportsDirectory } from "./EsportsDirectory";
 import { ESPORTS_TIPS } from "@/lib/esports-tips";
-import { SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
+import { ESPORTS_ENABLED, SITE, absoluteUrl, formatFee, seoSlug } from "@/lib/site";
 import { photoUrl, sportPhoto } from "@/lib/stock";
 
 export const revalidate = 3600;
@@ -34,6 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[seo]">): 
   if (!r) return {};
   const where = r.city ? ` in ${r.city.name}` : "";
   const { total } = await searchCoaches({ sport: r.sport.slug, city: r.city?.slug, limit: 1 });
+  if (isEsports(r.sport) && !ESPORTS_ENABLED) return { robots: { index: false } };
   const title = isEsports(r.sport) ? "Esports coaches in India" : `${r.sport.name} coaches${where}`;
   return {
     title: `${title}: compare experience and fees`,
@@ -59,6 +60,7 @@ export default async function SeoLanding({ params }: PageProps<"/[lang]/[seo]">)
   if (!r) notFound();
   const { sport, city, sports } = r;
   const esports = isEsports(sport);
+  if (esports && !ESPORTS_ENABLED) notFound();
   // Esports coaching is mostly online, so there are no city pages for it.
   if (esports && city) permanentRedirect(`/${seoSlug(sport.slug)}`);
   const [titles, esportsCoaches] = esports ? await Promise.all([getEsportsTitles(), getEsportsCoaches()]) : [[], []];

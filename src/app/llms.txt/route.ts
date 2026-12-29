@@ -1,5 +1,5 @@
 import { getEsportsTitles, getLearningResources, getNationalCoaches, getPosts, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
-import { SITE, absoluteUrl, seoSlug } from "@/lib/site";
+import { ESPORTS_ENABLED, SITE, absoluteUrl, seoSlug } from "@/lib/site";
 
 export const revalidate = 86400;
 
@@ -46,7 +46,7 @@ export async function GET() {
 ${live.map((s) => `- [${s.name} coaches](${absoluteUrl(`/${seoSlug(s.slug)}`)}): ${perSport.get(s.slug)} listed`).join("\n")}
 
 ## Esports coaches (separate category)
-CoachKhoj lists Olympic sports, plus Esports as its own category. [Esports coaches](${absoluteUrl("/esports-coaches")}): ${perSport.get("esports") ?? 0} listed, mostly online. Only recognised competitive titles are listed (no real-money, betting or fantasy games, which are banned in India): ${esportsTitles.map((t) => t.name).join(", ")}.
+${ESPORTS_ENABLED ? `CoachKhoj lists Olympic sports, plus Esports as its own category. [Esports coaches](${absoluteUrl("/esports-coaches")}): ${perSport.get("esports") ?? 0} listed, mostly online. Only recognised competitive titles are listed (no real-money, betting or fantasy games, which are banned in India): ${esportsTitles.map((t) => t.name).join(", ")}.` : ""}
 
 ## Coaches by sport and city
 ${cityPages.map((c) => `- [${c.sport_name} coaches in ${c.city_name}](${absoluteUrl(`/${seoSlug(c.sport_slug, c.city_slug)}`)}): ${c.coaches} listed`).join("\n")}

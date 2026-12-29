@@ -7,7 +7,7 @@ import { SearchForm } from "@/components/SearchForm";
 import { StoryCover } from "@/components/StoryCover";
 import { ButtonLink, CoachTile, Container, SectionHeading } from "@/components/ui";
 import { getCities, getCoachOfTheDay, getLearningResources, getInstagramPosts, getPosts, getSportCityCounts, getSports, isEsports, searchCoaches } from "@/lib/data";
-import { seoSlug } from "@/lib/site";
+import { ESPORTS_ENABLED, seoSlug } from "@/lib/site";
 import { getT, toLocale } from "@/lib/i18n";
 
 export const revalidate = 900;
@@ -174,6 +174,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* Esports: its own category, beside the Olympic sports */}
+      {ESPORTS_ENABLED && (
       <section>
         <Container className="pb-4">
           <Link
@@ -192,6 +193,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </Link>
         </Container>
       </section>
+      )}
 
       {/* Spotlight across sports */}
       {spotlight.length > 0 && (

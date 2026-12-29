@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllPublishedCoachSlugs, getOpenJobs, getPosts, getSportCityCounts, getSports, getVerifiedOrgs } from "@/lib/data";
-import { SITE, absoluteUrl, seoSlug } from "@/lib/site";
+import { ESPORTS_ENABLED, SITE, absoluteUrl, seoSlug } from "@/lib/site";
 
 export const revalidate = 3600;
 
@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...sports
-      .filter((s) => (sportTotals.get(s.slug) ?? 0) >= SITE.minCoachesToIndex || s.slug === "esports")
+      .filter((s) => (sportTotals.get(s.slug) ?? 0) >= SITE.minCoachesToIndex && (s.slug !== "esports" || ESPORTS_ENABLED))
       .map((s) => ({ url: absoluteUrl(`/${seoSlug(s.slug)}`), changeFrequency: "weekly" as const, priority: 0.8 })),
     ...counts
       .filter((c) => c.coaches >= SITE.minCoachesToIndex && c.sport_slug !== "esports")
