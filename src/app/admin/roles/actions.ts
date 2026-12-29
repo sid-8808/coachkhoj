@@ -6,7 +6,7 @@ import { MEMBER_MODULES, requireModule } from "@/lib/access";
 
 const MEMBER = new Set<string>(MEMBER_MODULES.map((m) => m.module));
 
-const ROLES = ["visitor", "coach", "editor", "moderator"] as const;
+const ROLES = ["visitor", "coach", "editor", "moderator", "volunteer"] as const;
 
 /** Saves the whole role × module grid from the form's checkboxes. */
 export async function savePermissions(fd: FormData) {

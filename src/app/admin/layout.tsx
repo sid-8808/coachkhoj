@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: { default: "Admin", template: "%s · 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const a = await getAccess();
   if (!a) redirect("/login?next=/admin");
-  const allowed = ADMIN_MODULES.filter((m) => a.modules.has(m.module));
+  const allowed = ADMIN_MODULES.filter((m, i, all) => a.modules.has(m.module) && all.findIndex((x) => x.href === m.href && a.modules.has(x.module)) === i);
   if (!allowed.length) notFound();
   const data = { user: a.user };
   // Admin is English-only and has its own root layout (the public site lives under /[lang]).

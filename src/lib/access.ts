@@ -2,13 +2,15 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { userClient } from "@/lib/supabase/clients";
 
-export type Role = "visitor" | "coach" | "editor" | "moderator" | "admin";
+export type Role = "visitor" | "coach" | "editor" | "moderator" | "volunteer" | "admin";
 export type Module =
   | "coach_dashboard" | "visitor_saved" | "visitor_enquiries" | "visitor_reviews"
-  | "content" | "courses" | "national" | "coaches" | "featured" | "proofs" | "reviews" | "jobs" | "inbox" | "settings" | "roles";
+  | "content" | "courses" | "national" | "coaches" | "featured" | "proofs" | "reviews" | "jobs" | "inbox" | "settings" | "roles" | "crm" | "crm_own";
 
 /** Admin console modules, in menu order. */
 export const ADMIN_MODULES: { module: Module; href: string; label: string; hint: string }[] = [
+  { module: "crm", href: "/admin/crm", label: "CRM", hint: "Coach outreach, leads, partners & sponsors, tasks and reports" },
+  { module: "crm_own", href: "/admin/crm", label: "CRM: assigned records only", hint: "For volunteers and interns: only contacts and tasks assigned to them" },
   { module: "content", href: "/admin/content", label: "Stories & guides", hint: "Write and publish stories and blog guides" },
   { module: "courses", href: "/admin/courses", label: "Learn courses", hint: "Add and edit free courses" },
   { module: "national", href: "/admin/national", label: "National coaches", hint: "Edit the national coaches page" },
@@ -36,6 +38,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   coach: "Coach",
   editor: "Content editor",
   moderator: "Moderator",
+  volunteer: "Volunteer / intern",
   admin: "Admin",
 };
 

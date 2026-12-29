@@ -10,7 +10,7 @@ import {
 
 export const metadata = { title: "Roles & access" };
 
-const GRID_ROLES = ["visitor", "coach", "editor", "moderator"] as const;
+const GRID_ROLES = ["visitor", "coach", "editor", "moderator", "volunteer"] as const;
 const GRID_MODULES = [
   ...MEMBER_MODULES,
   ...ADMIN_MODULES.filter((m, i, all) => m.module !== "roles" && all.findIndex((x) => x.module === m.module) === i).map((m) => ({
@@ -154,7 +154,7 @@ export default async function RolesPage({
               className="rounded-xl border border-line px-3 py-2"
             >
               {(
-                ["visitor", "coach", "editor", "moderator", "admin"] as Role[]
+                ["visitor", "coach", "editor", "moderator", "volunteer", "admin"] as Role[]
               ).map((r) => (
                 <option key={r} value={r}>
                   {ROLE_LABELS[r]}
