@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs, Container, JsonLd } from "@/components/ui";
 import { getPost, isTrendingNow } from "@/lib/data";
 import { SITE, absoluteUrl } from "@/lib/site";
+import { FullTextDivider, VisualSummary, readingMinutes } from "@/components/VisualSummary";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -61,6 +62,12 @@ export default async function BlogPost({ params }: PageProps<"/[lang]/blog/[slug
           {p.author_name}
           {p.published_at && ` · ${new Date(p.published_at).toLocaleDateString("en-IN", { dateStyle: "long" })}`}
         </p>
+        {p.visual && (
+          <>
+            <VisualSummary v={p.visual} minutes={readingMinutes(p.body_md)} />
+            <FullTextDivider label="Full guide" />
+          </>
+        )}
         <article className="prose-ck mt-8" dangerouslySetInnerHTML={{ __html: html }} />
       </div>
     </Container>

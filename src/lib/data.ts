@@ -3,6 +3,7 @@ import { namesMatching, withLocalName } from "@/lib/coach-names";
 import type { BadgeTier } from "@/lib/badges";
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/clients";
+import type { PostVisual } from "@/components/VisualSummary";
 
 export type Sport = { id: number; slug: string; name: string; emoji: string | null; sort_order: number; category?: "olympic" | "esports" };
 export type EsportsTitle = { slug: string; name: string; note: string | null; sort_order: number };
@@ -103,6 +104,7 @@ export type Post = {
   audience: PostAudience;
   trending: boolean;
   sport: { slug: string; name: string } | null;
+  visual: PostVisual | null;
 };
 
 export type PostAudience = "all" | "coaches" | "parents";
@@ -226,7 +228,7 @@ export async function getLatestCoaches(limit = 8): Promise<CoachCard[]> {
   return (await searchCoaches({ limit })).coaches;
 }
 
-const POST_COLS = "slug,title,excerpt,body_md,cover_url,cover_credit,cover_credit_url,author_name,published_at,updated_at,kind,subject_name,audience,trending,sport:sports(slug,name)";
+const POST_COLS = "visual,slug,title,excerpt,body_md,cover_url,cover_credit,cover_credit_url,author_name,published_at,updated_at,kind,subject_name,audience,trending,sport:sports(slug,name)";
 
 export async function getPosts(limit = 20, kind?: PostKind, filter?: { audience?: "coaches" | "parents"; trending?: boolean }): Promise<Post[]> {
   const db = publicClient();

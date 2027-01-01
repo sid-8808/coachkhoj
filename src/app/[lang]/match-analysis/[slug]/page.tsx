@@ -3,6 +3,8 @@ import { marked } from "marked";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, Container, JsonLd } from "@/components/ui";
 import { PitchDiagram } from "@/components/PitchDiagram";
+import { MatchVisual } from "@/components/MatchVisual";
+import { FullTextDivider } from "@/components/VisualSummary";
 import { LEAGUES, getMatchAnalysis, scoreline } from "@/lib/matches";
 import { SITE, absoluteUrl } from "@/lib/site";
 
@@ -76,6 +78,12 @@ export default async function MatchAnalysisPage({ params }: PageProps<"/[lang]/m
 
         <h1 className="mt-8 font-display text-4xl font-semibold leading-tight sm:text-5xl">{m.headline}</h1>
         <p className="mt-4 text-lg">{m.summary}</p>
+        {m.featured && (
+          <>
+            <MatchVisual m={m} />
+            <FullTextDivider label="Full breakdown" />
+          </>
+        )}
 
         {m.timeline.length > 0 && (
           <section className="mt-10">

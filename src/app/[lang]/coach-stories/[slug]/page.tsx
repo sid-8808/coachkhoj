@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { marked } from "marked";
+import { FullTextDivider, VisualSummary, readingMinutes } from "@/components/VisualSummary";
 import { notFound } from "next/navigation";
 import { StoryCover } from "@/components/StoryCover";
 import { Breadcrumbs, Container, JsonLd } from "@/components/ui";
@@ -58,6 +59,12 @@ export default async function StoryPage({ params }: PageProps<"/[lang]/coach-sto
         <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-muted">Coach story{p.sport ? ` · ${p.sport.name}` : ""}</p>
         <h1 className="mt-2 font-display text-4xl font-semibold leading-tight sm:text-5xl">{p.title}</h1>
         {p.excerpt && <p className="mt-3 text-lg text-muted">{p.excerpt}</p>}
+        {p.visual && (
+          <>
+            <VisualSummary v={p.visual} minutes={readingMinutes(p.body_md)} fullLabel="full story" />
+            <FullTextDivider label="Full story" />
+          </>
+        )}
         <article className="prose-ck mt-8" dangerouslySetInnerHTML={{ __html: html }} />
         <p className="mt-8 text-xs text-muted">
           Written by CoachKhoj from public sources. Spotted an error? <Link href={`/content-policy?page=/coach-stories/${p.slug}`} className="underline">Tell us</Link>.
