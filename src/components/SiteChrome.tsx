@@ -17,6 +17,7 @@ const NAV = [
   { href: "/for-coaches", label: "For coaches" },
   { href: "/learn", label: "Learn" },
   { href: "/blog", label: "Guides" },
+  { href: "/match-analysis", label: "Match analysis" },
 ];
 
 export function Logo() {

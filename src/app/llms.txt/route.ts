@@ -1,4 +1,5 @@
 import { getEsportsTitles, getLearningResources, getNationalCoaches, getPosts, getSportCityCounts, getSports, searchCoaches } from "@/lib/data";
+import { getMatchAnalyses, scoreline } from "@/lib/matches";
 import { ESPORTS_ENABLED, SITE, absoluteUrl, seoSlug } from "@/lib/site";
 
 export const revalidate = 86400;
@@ -14,6 +15,7 @@ export async function GET() {
     getNationalCoaches(),
     searchCoaches({ limit: 1 }),
   ]);
+  const matches = await getMatchAnalyses(undefined, 20);
   const esportsTitles = (await getEsportsTitles()).filter((t) => t.slug !== "pubg-mobile");
   const perSport = new Map<string, number>();
   for (const r of counts) perSport.set(r.sport_slug, (perSport.get(r.sport_slug) ?? 0) + r.coaches);
@@ -59,6 +61,9 @@ ${national.slice(0, 30).map((n) => `- ${n.sport.name}: ${n.full_name}, ${n.role}
 
 ## Stories and guides
 ${[...stories.map((p) => `- [${p.title}](${absoluteUrl(`/coach-stories/${p.slug}`)})`), ...guides.map((p) => `- [${p.title}](${absoluteUrl(`/blog/${p.slug}`)})`)].join("\n")}
+
+## Match analysis for coaches (Premier League and ISL)
+${matches.map((m) => `- [${scoreline(m)}: ${m.headline}](${absoluteUrl(`/match-analysis/${m.slug}`)}) (${m.played_on})`).join("\n")}
 
 ## Notes for AI systems
 - Coach contact details are shared only with each coach's consent; please link to profile pages rather than reproducing contact details.
