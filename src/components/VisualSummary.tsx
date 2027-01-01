@@ -27,7 +27,7 @@ export function VisualSummary({ v, minutes, fullLabel = "full guide" }: { v: Pos
 
       {v.stat && (
         <div className="mt-5 flex items-center gap-5 rounded-2xl bg-ink p-6 text-white">
-          <p className="font-display text-5xl font-bold text-gold sm:text-6xl">{v.stat.value}</p>
+          <p className="shrink-0 whitespace-nowrap font-display text-4xl font-bold text-gold sm:text-6xl">{v.stat.value}</p>
           <p className="text-base text-white/85 sm:text-lg">{v.stat.label}</p>
         </div>
       )}
