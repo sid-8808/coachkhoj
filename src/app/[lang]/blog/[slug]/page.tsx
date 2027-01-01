@@ -49,7 +49,7 @@ export default async function BlogPost({ params }: PageProps<"/[lang]/blog/[slug
         }}
       />
       <div className="mx-auto max-w-3xl">
-        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Guides", href: "/blog" }, { name: p.title }]} />
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Learn", href: "/learn" }, { name: "Guides", href: "/blog" }, { name: p.title }]} />
         {(trendingNow || p.audience !== "all") && (
           <div className="mt-6 flex flex-wrap gap-2 text-xs">
             {trendingNow && <span className="rounded-full bg-brand-red px-2.5 py-0.5 font-bold tracking-wide text-white">TRENDING</span>}

@@ -50,7 +50,7 @@ export default async function MatchAnalysisPage({ params }: PageProps<"/[lang]/m
         }}
       />
       <div className="mx-auto max-w-3xl">
-        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Match analysis", href: "/match-analysis" }, { name: `${m.home_team} v ${m.away_team}` }]} />
+        <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Learn", href: "/learn" }, { name: "Match analysis", href: "/match-analysis" }, { name: `${m.home_team} v ${m.away_team}` }]} />
 
         <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
           <span className="rounded-full bg-gold-soft px-2.5 py-0.5 font-semibold">{LEAGUES[m.league]}</span>

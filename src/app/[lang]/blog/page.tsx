@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, EmptyState, SectionHeading } from "@/components/ui";
+import { LearnTabs } from "@/components/LearnTabs";
 import { getPosts, isTrendingNow, type PostAudience } from "@/lib/data";
 import { LOCALE_TAGS, getT, toLocale } from "@/lib/i18n";
 
@@ -31,6 +32,7 @@ export default async function BlogIndex({ params, searchParams }: PageProps<"/[l
 
   return (
     <Container className="py-12">
+      <LearnTabs active="guides" lang={lang} />
       <SectionHeading as="h1" eyebrow={t("Guides")} title={t("Guides for coaches and parents")} intro={t("Practical, research-backed advice to coach better and to help children enjoy sport.")} />
       <nav aria-label={t("Filter guides")} className="-mt-4 mb-8 flex flex-wrap gap-2">
         {FILTERS.map((x) => (

@@ -6,6 +6,9 @@ import { ButtonLink, Container, JsonLd, SectionHeading } from "@/components/ui";
 import { getLearningResources } from "@/lib/data";
 import { CourseBrowser, CourseBrowserFallback } from "./CourseBrowser";
 import { absoluteUrl } from "@/lib/site";
+import Link from "next/link";
+import { LearnTabs } from "@/components/LearnTabs";
+import { LEAGUES, getMatchAnalyses } from "@/lib/matches";
 
 export const revalidate = 3600;
 
@@ -17,7 +20,8 @@ export const metadata: Metadata = {
 };
 
 export default async function Learn() {
-  const all = await getLearningResources();
+  const [all, matches] = await Promise.all([getLearningResources(), getMatchAnalyses(undefined, 6)]);
+  const latest = matches.find((m) => m.featured) ?? matches[0];
   // Filter offers the site's working languages; cards still list every language a course has.
   const languages = ["English", "Hindi"].filter((l) => all.some((r) => r.languages.includes(l)));
 
@@ -50,6 +54,19 @@ export default async function Learn() {
       </section>
 
       <Container className="py-10">
+        <LearnTabs active="courses" />
+        {latest && (
+          <Link href={`/match-analysis/${latest.slug}`} className="mb-10 flex flex-col gap-2 rounded-2xl bg-ink p-6 text-white hover:opacity-95 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-bold tracking-[0.2em] text-gold uppercase">Latest match breakdown · {LEAGUES[latest.league]}</p>
+              <p className="mt-2 font-display text-2xl font-semibold">
+                {latest.home_team} {latest.home_score}–{latest.away_score} {latest.away_team}
+              </p>
+              <p className="mt-1 text-sm text-white/75">{latest.headline}</p>
+            </div>
+            <span className="shrink-0 rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-ink">Read the lessons</span>
+          </Link>
+        )}
         <Suspense fallback={<CourseBrowserFallback all={all} languages={languages} />}>
           <CourseBrowser all={all} languages={languages} />
         </Suspense>

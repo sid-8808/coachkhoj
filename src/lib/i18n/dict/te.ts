@@ -237,4 +237,6 @@ export const te: Record<string, string> = {
   "Follow @coachkhoj": "@coachkhoj ను ఫాలో అవ్వండి",
   "Instagram post": "ఇన్‌స్టాగ్రామ్ పోస్ట్",
   "Video": "వీడియో",
+  "Courses": "కోర్సులు",
+  "Match analysis": "మ్యాచ్ విశ్లేషణ",
 };

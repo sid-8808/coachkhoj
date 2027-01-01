@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, EmptyState, SectionHeading } from "@/components/ui";
+import { LearnTabs } from "@/components/LearnTabs";
 import { LEAGUES, getMatchAnalyses, type League } from "@/lib/matches";
 import { LOCALE_TAGS, getT, toLocale } from "@/lib/i18n";
 
@@ -45,6 +46,7 @@ export default async function MatchAnalysisIndex({ params, searchParams }: PageP
 
   return (
     <Container className="py-12">
+      <LearnTabs active="matches" lang={lang} />
       <SectionHeading
         as="h1"
         eyebrow={t("Match analysis")}

@@ -237,4 +237,6 @@ export const kn: Record<string, string> = {
   "Follow @coachkhoj": "@coachkhoj ಅನ್ನು ಫಾಲೋ ಮಾಡಿ",
   "Instagram post": "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಪೋಸ್ಟ್",
   "Video": "ವೀಡಿಯೊ",
+  "Courses": "ಕೋರ್ಸ್‌ಗಳು",
+  "Match analysis": "ಪಂದ್ಯ ವಿಶ್ಲೇಷಣೆ",
 };

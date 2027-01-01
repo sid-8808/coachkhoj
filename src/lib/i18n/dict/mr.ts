@@ -237,4 +237,6 @@ export const mr: Record<string, string> = {
   "Follow @coachkhoj": "@coachkhoj ला फॉलो करा",
   "Instagram post": "इन्स्टाग्राम पोस्ट",
   "Video": "व्हिडिओ",
+  "Courses": "कोर्स",
+  "Match analysis": "सामना विश्लेषण",
 };

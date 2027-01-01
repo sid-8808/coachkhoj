@@ -237,4 +237,6 @@ export const ta: Record<string, string> = {
   "Follow @coachkhoj": "@coachkhoj ஐப் பின்தொடருங்கள்",
   "Instagram post": "இன்ஸ்டாகிராம் பதிவு",
   "Video": "வீடியோ",
+  "Courses": "பாடநெறிகள்",
+  "Match analysis": "போட்டி பகுப்பாய்வு",
 };

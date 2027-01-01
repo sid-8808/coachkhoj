@@ -237,4 +237,6 @@ export const bn: Record<string, string> = {
   "Follow @coachkhoj": "@coachkhoj ফলো করুন",
   "Instagram post": "ইনস্টাগ্রাম পোস্ট",
   "Video": "ভিডিও",
+  "Courses": "কোর্স",
+  "Match analysis": "ম্যাচ বিশ্লেষণ",
 };

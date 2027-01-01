@@ -16,8 +16,6 @@ const NAV = [
   { href: "/jobs", label: "Coaching jobs" },
   { href: "/for-coaches", label: "For coaches" },
   { href: "/learn", label: "Learn" },
-  { href: "/blog", label: "Guides" },
-  { href: "/match-analysis", label: "Match analysis" },
 ];
 
 export function Logo() {
@@ -121,6 +119,7 @@ export async function Footer({ lang }: { lang: Locale }) {
             ["/org/new", t("For academies & schools")],
             ["/learn", t("Free courses")],
             ["/blog", t("Guides")],
+            ["/match-analysis", t("Match analysis")],
           ]}
         />
         <FooterCol
